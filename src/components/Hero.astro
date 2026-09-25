@@ -1,9 +1,8 @@
 ---
 interface Props {
   postCount: number;
-  appCount: number;
 }
-const { postCount, appCount } = Astro.props;
+const { postCount } = Astro.props;
 ---
 
 <section class="relative overflow-hidden">
@@ -34,7 +33,7 @@ const { postCount, appCount } = Astro.props;
         </a>
       </div>
       <p class="mt-7 font-mono text-xs text-faint">
-        {postCount} posts · {appCount} apps · powered by Astro + Claude Code
+        {postCount} posts · powered by Astro + Claude Code
       </p>
     </div>
 

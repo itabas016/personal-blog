@@ -3,22 +3,14 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import PostCard from "../components/PostCard.astro";
-import AppCard from "../components/AppCard.astro";
 import { published, sortedPosts } from "../utils/posts";
-import { apps } from "../data/apps";
 
 const allPosts = published(await getCollection("blog"));
 const latestPosts = sortedPosts(allPosts).slice(0, 5);
-const liveApps = apps.filter((a) => a.status === "live");
-// 首页速览优先展示精选位（featured），不足三个用其余在线应用补齐；完整陈列在造物集 apps.itabas.com
-const featuredApps = [
-  ...liveApps.filter((a) => a.featured),
-  ...liveApps.filter((a) => !a.featured),
-].slice(0, 3);
 ---
 
 <BaseLayout>
-  <Hero postCount={allPosts.length} appCount={apps.length} />
+  <Hero postCount={allPosts.length} />
 
   <section class="py-6 sm:py-10">
     <div class="flex items-baseline justify-between">
@@ -27,23 +19,6 @@ const featuredApps = [
     </div>
     <div class="mt-5 grid gap-4">
       {latestPosts.map((post) => <PostCard post={post} />)}
-    </div>
-  </section>
-
-  <section class="py-6 sm:py-10">
-    <div class="flex items-baseline justify-between">
-      <h2 class="text-xl font-semibold tracking-tight">Vibe Coding Apps</h2>
-      <a
-        href="https://apps.itabas.com"
-        target="_blank"
-        rel="noopener"
-        class="text-sm text-muted transition-colors hover:text-accent"
-      >
-        造物集 ↗
-      </a>
-    </div>
-    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {featuredApps.map((app) => <AppCard app={app} />)}
     </div>
   </section>
 

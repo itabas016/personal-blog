@@ -6,7 +6,7 @@
 ## 仓库地图
 
 - 文章：`src/content/blog/<小写分类>/<slug>.md`（Markdown，frontmatter 受 schema 强校验）
-- 站点配置：`src/data/site.ts`；应用展示数据：`src/data/apps.ts`
+- 站点配置：`src/data/site.ts`（应用陈列已迁至造物集 apps.itabas.com，仓库 apps-portal；博客导航「Apps」为外链）
 - 设计文档：`docs/`；页面组件：`src/components/`、`src/pages/`
 
 ## 写作流程（PR 模式，唯一正道）

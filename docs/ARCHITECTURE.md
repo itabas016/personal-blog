@@ -46,7 +46,7 @@ personal-blog/
     │   └── apps.ts         # /apps 展示数据
     ├── styles/global.css   # Tailwind 4 + 设计令牌 + prose 样式
     ├── layouts/BaseLayout.astro     # <html> 骨架、主题脚本、Header/Footer
-    ├── components/         # Header / Footer / PostCard / AIBadge / AppCard / Hero …
+    ├── components/         # Header / Footer / PostCard / AIBadge / Hero …
     ├── pages/              # 路由（见 DESIGN.md 信息架构）
     └── utils/              # 排序、分组、标签聚合等纯函数
 ```

@@ -118,6 +118,8 @@
 
 ## 6. `/apps` 应用展示页设计（G4）
 
+> **已退役**：2026-09-25 起应用陈列迁至造物集 apps.itabas.com（独立仓库 apps-portal），博客 `/apps` 为重定向 stub，`src/data/apps.ts` 与 `AppCard` 组件随之删除；本节保留作历史设计记录。
+
 - 数据源：`src/data/apps.ts` 单文件，加应用 = 加一条记录，不改页面代码。
 - 数据模型：
 
