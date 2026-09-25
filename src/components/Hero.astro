@@ -24,7 +24,14 @@ const { postCount, appCount } = Astro.props;
       </p>
       <div class="mt-7 flex flex-wrap items-center gap-3">
         <a href="/blog" class="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition-all hover:bg-violet-500 hover:shadow-accent/40">阅读博客</a>
-        <a href="/apps" class="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent/40 hover:text-default">应用展示墙</a>
+        <a
+          href="https://apps.itabas.com"
+          target="_blank"
+          rel="noopener"
+          class="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent/40 hover:text-default"
+        >
+          造物集 ↗
+        </a>
       </div>
       <p class="mt-7 font-mono text-xs text-faint">
         {postCount} posts · {appCount} apps · powered by Astro + Claude Code

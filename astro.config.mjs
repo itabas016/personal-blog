@@ -8,7 +8,12 @@ import { SITE } from "./src/data/site";
 export default defineConfig({
   site: SITE.url,
   trailingSlash: "ignore",
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // /apps 是跳转造物集的重定向 stub（noindex），不进 sitemap
+      filter: (page) => page.replace(/\/$/, "") !== `${SITE.url}/apps`,
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -3,6 +3,7 @@ import { SITE } from "../data/site";
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => path === href || path.startsWith(href + "/");
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <header class="sticky top-0 z-50 border-b border-line/60 bg-bg/80 backdrop-blur-md">
@@ -17,13 +18,18 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
         SITE.nav.map((item) => (
           <a
             href={item.href}
-            aria-current={isActive(item.href) ? "page" : undefined}
+            aria-current={!isExternal(item.href) && isActive(item.href) ? "page" : undefined}
+            target={isExternal(item.href) ? "_blank" : undefined}
+            rel={isExternal(item.href) ? "noopener" : undefined}
             class:list={[
               "rounded-full px-3 py-1.5 transition-colors hover:bg-elevated hover:text-default",
-              isActive(item.href) ? "bg-elevated font-medium text-default" : "text-muted",
+              !isExternal(item.href) && isActive(item.href)
+                ? "bg-elevated font-medium text-default"
+                : "text-muted",
             ]}
           >
             {item.label}
+            {isExternal(item.href) && <span aria-hidden="true" class="ml-0.5 text-xs">↗</span>}
           </a>
         ))
       }

@@ -1,6 +1,7 @@
 /**
- * /apps 页面数据源 —— 加一个应用 = 加一条记录，无需改页面代码。
- * 字段含义见 docs/DESIGN.md §6。
+ * 首页「Vibe Coding Apps」速览数据源 —— 加一个应用 = 加一条记录，无需改页面代码。
+ * 完整陈列与运营展示在造物集 apps.itabas.com（独立仓库 apps-portal）；
+ * 博客 /apps 旧路径 2026-09-25 起为重定向 stub，本清单不再承载展示墙。
  *
  * 链接说明：2026-09-05 对照 Cloudflare API（workers / 自定义域 / Pages）逐一核实。
  * 有自定义域名的一律用自定义域名；没有的用 *.pages.dev / *.workers.dev 默认域。
@@ -128,6 +129,45 @@ export const apps: App[] = [
     stack: ["Cloudflare Workers"],
     status: "wip",
     category: "tools",
+    vibeCoded: true,
+    model: "Claude Code",
+    addedAt: "2026-09",
+  },
+  {
+    name: "在路上 Travel",
+    tagline: "长线公路旅行路书：季节窗口、路线地图与全年出行月历。",
+    emoji: "🚙",
+    gradient: "sunset",
+    stack: ["Cloudflare Workers"],
+    status: "live",
+    category: "life",
+    links: { live: "https://travel.itabas.com" },
+    vibeCoded: true,
+    model: "Claude Code",
+    addedAt: "2026-09",
+  },
+  {
+    name: "登峰集",
+    tagline: "名山徒步登山指南：路线、装备、最佳窗口与个人足迹。",
+    emoji: "🏔️",
+    gradient: "emerald",
+    stack: ["Cloudflare Workers"],
+    status: "live",
+    category: "life",
+    links: { live: "https://hiking.itabas.com" },
+    vibeCoded: true,
+    model: "Claude Code",
+    addedAt: "2026-09",
+  },
+  {
+    name: "寰行记 ATLAS",
+    tagline: "环球旅行门户：世界目的地攻略、行程灵感与出行准备。",
+    emoji: "🌍",
+    gradient: "cyan",
+    stack: ["Cloudflare Workers"],
+    status: "live",
+    category: "life",
+    links: { live: "https://travel-global.itabas.com" },
     vibeCoded: true,
     model: "Claude Code",
     addedAt: "2026-09",

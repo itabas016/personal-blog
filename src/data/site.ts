@@ -11,7 +11,8 @@ export const SITE = {
   nav: [
     { href: "/blog", label: "Blog" },
     { href: "/tags", label: "Tags" },
-    { href: "/apps", label: "Apps" },
+    // 应用展示已迁至独立运营的造物集，导航直接外链；/apps 旧路径由重定向页兜底
+    { href: "https://apps.itabas.com", label: "Apps", external: true },
     { href: "/ai", label: "AI" },
     { href: "/archive", label: "Archive" },
     { href: "/about", label: "About" },
