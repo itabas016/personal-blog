@@ -26,6 +26,11 @@ const href = `/blog/${post.id}/`;
     <span class="rounded-full bg-elevated px-2 py-0.5 font-medium text-muted">{category}</span>
     <AIBadge level={ai} />
     {
+      post.data.draft && (
+        <span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">Draft</span>
+      )
+    }
+    {
       tags.slice(0, 3).map((t) => (
         <span class="before:mr-1 before:content-['#']">{t}</span>
       ))

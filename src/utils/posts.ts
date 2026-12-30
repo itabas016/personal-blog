@@ -3,7 +3,9 @@ import type { CollectionEntry } from "astro:content";
 export type Post = CollectionEntry<"blog">;
 
 export function published(posts: Post[]): Post[] {
-  return posts.filter((p) => !p.data.draft);
+  if (import.meta.env.DEV) return posts;
+  const now = Date.now();
+  return posts.filter((p) => !p.data.draft && p.data.pubDate.valueOf() <= now);
 }
 
 export function byDateDesc(a: Post, b: Post): number {
