@@ -1,6 +1,6 @@
 ---
 title: 在 Cloudflare 免费版上养 80+ 个子应用：额度监控、统一 SSO 与治理笔记
-description: 记录 Cloudflare 免费版上 89 个 Workers 与 60 个域名的额度红线、D1 共享、SSO 与静态迁 Pages 实践。
+description: 记录 CF 免费版 89 个 Workers 的额度红线、D1 共享、SSO 与静态迁 Pages 实践。
 pubDate: '2026-11-12T00:00:00.000Z'
 category: Tools
 tags:
