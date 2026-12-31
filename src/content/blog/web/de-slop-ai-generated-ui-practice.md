@@ -1,6 +1,6 @@
 ---
 title: 'De-Slopping AI-Generated UI: Design Tokens, Traditional Colors, and Hard Gates'
-description: 'How I turned "stop looking like an AI template" into a 3-layer token system, a 26-rule detector script, 526 Chinese traditional colors, and fresh-context reviews.'
+description: 'Turning "avoid AI template look" into 3-layer tokens, a 26-rule detector script, 526 traditional Chinese colors, and fresh-context reviews.'
 pubDate: '2026-10-25T10:47:19+08:00'
 updated: '2026-12-31T15:30:00+08:00'
 category: Web

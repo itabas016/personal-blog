@@ -1,6 +1,6 @@
 ---
 title: 多 Agent 协作与用量小票：当写代码变成「管团队」
-description: 记录多 Agent 并行边界，以及受 @randyloop 启发用 SQLite 与 Playwright 印出用量小票的实操。
+description: 记录多 Agent 并行边界，以及受 @randyloop 启发的用量小票实操。
 pubDate: '2026-12-10T20:49:13+08:00'
 updated: '2026-12-31T15:30:00+08:00'
 category: Tools

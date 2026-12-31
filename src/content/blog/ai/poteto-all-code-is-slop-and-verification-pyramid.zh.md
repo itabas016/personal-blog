@@ -1,6 +1,6 @@
 ---
 title: 读「土豆姐」@poteto：为什么说 All Code Is Slop，以及她的验证金字塔
-description: 拆解 Lauren Tan（@poteto）月交 1.1 万 PR、0.5% 回滚率背后的逆向信任金字塔，对照我的 homelab 护栏。
+description: 拆解 @poteto 的逆向信任验证金字塔，并对照我的 homelab 护栏。
 pubDate: '2026-12-27T21:42:15+08:00'
 category: AI
 tags:
