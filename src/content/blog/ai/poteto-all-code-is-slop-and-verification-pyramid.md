@@ -117,7 +117,7 @@ You do not need a 10,000-PR team to borrow the core idea from `@poteto`. The nex
 - GitHub profile — [https://github.com/poteto](https://github.com/poteto)
 - Personal site & essays — [https://poteto.fyi/](https://poteto.fyi/) and [https://www.no.lol/](https://www.no.lol/)
 - AI Engineer CODE Summit talk *"All Code Is Slop (Except Mine)"* (Nov 2026) — [covered via TestSprite summary](https://www.testsprite.com/)
-- Related local post: [Codifying engineering habits into Skills](/zh/blog/codifying-engineering-habits-into-agent-skills/) (Chinese edition; EN pending)
+- Related local post: [Codifying engineering habits into Skills](/blog/codifying-engineering-habits-into-agent-skills/)
 
 ---
 

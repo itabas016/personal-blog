@@ -1,7 +1,8 @@
 ---
 title: 把踩坑沉淀成 Skills：我是怎么给 AI 立工程规矩的
-description: 分享如何把工程规范、红绿灯 TDD 和验收打分沉淀成 37 个本地 Skills，减少 AI 跨会话跑偏。
+description: 分享把工程规范、SHA-256 冻结测试与证据打分沉淀成 37 个本地 Skills 的做法。
 pubDate: '2026-09-24T21:36:08+08:00'
+updated: '2026-12-31T16:00:00+08:00'
 category: Tools
 tags:
   - skills
@@ -13,73 +14,101 @@ lang: zh
 draft: false
 ---
 
-这篇解决一个和 AI 长期协作时绕不开的问题：每次新开会话都要把目录约定、提交规范、测试要求重新叮嘱一遍，而且说归说，模型忙起来照样偷懒。我的做法是把重复出现的踩坑和习惯沉淀进 `~/.agents/skills/`，到年底攒了 37 个自定义 Skills。这篇挑三个最常用的展开：`engineering-standards`、`tdd-traffic-light` 和 `jev-qa-loop`。
+每次新开会话都要把目录约定、提交规范、测试要求重新叮嘱一遍，说归说，对话一长或换个模型照样漂移。2026 年我的解法是把重复踩过的坑和工程习惯沉淀进 `~/.agents/skills/`（年底攒了 37 个自定义 Skills），尽量给文字流程配上**确定性脚本**。这篇展开最常用的三道门禁：`engineering-standards`、`tdd-traffic-light` 和 `jev-qa-loop`。
 
 <!-- more -->
 
+> **理念对照与出处**  
+> 这套思路和 [读「土豆姐」@poteto：逆向信任验证金字塔](/zh/blog/poteto-all-code-is-slop-and-verification-pyramid/) 一脉相承：文字负责交代意图，脚本、哈希与 hook 负责守住底线。提交规范遵循 [Conventional Commits](https://www.conventionalcommits.org/)。
+
+<figure>
+  <img src="/images/codifying-engineering-habits-into-agent-skills/skill-loop.svg" alt="engineering-standards、tdd-traffic-light 与 jev-qa-loop 三道门禁闭环图" loading="lazy" />
+  <figcaption>图 1. 三道本地工程门禁：初始化规范、代码级测试冻结、产品级证据打分。</figcaption>
+</figure>
+
 ## 为什么光靠提示词会“漂移”
 
-单次对话里把要求写得很细，短期有效；一旦跨天、跨项目、换模型或上下文压缩，约束就开始衰减：
+规矩只写在聊天框里时，这四件事几乎一定会反复出现：
 
-- 新建项目不知道放哪，目录结构每次长不一样；
-- 该写的文档跳过，接口改了忘了同步契约；
-- 跑不过测试时，顺手把断言改松凑成“全绿”；
-- 功能写完自报“已验证”，其实只看了代码没真跑起来。
+1. 新项目随手建在奇怪目录，结构每次长不一样；
+2. 改了接口忘了同步文档；
+3. 测试跑不过时，顺手放宽断言凑成“全绿”；
+4. 只扫了代码没真跑起来，总结里却写“已验证”。
 
-与其把这些规矩一遍遍贴进对话框，不如拆成**按需加载的 Skill**，并尽可能配上**脚本硬校验**——能用代码拦住的，不靠模型自觉。
+把规矩拆成按需加载的 Skill，并能用脚本拦住的就写死成脚本，才算不用每周重复念经。
 
-## 1. `engineering-standards`：固定项目起手式
+## 第一道门：`engineering-standards`（统一项目起手式）
 
-这是使用频率最高的一个基建 Skill，解决“起个新项目每次从零定规矩”的问题。核心条款就几条：
+正式工程一律从同一份清单起步：
 
-- **固定工作根目录**：所有正式工程统一落在 `C:\projects\homelab\<项目名>\`，目录名、仓库名、Worker 名一致。
-- **五份基线文档（docs-as-code）**：`competitive-analysis.md`、`prd.md`、`design.md`、`api.md`、`protocol.md` 全部入库，改接口必须同提交改文档。
-- **双远端备份**：GitHub 私有库 + 自建 Gitea（`repos.itabas.com`），阶段里程碑打 tag 并双推。
-- **提交与忽略规则**：Conventional Commits；`.gitignore` 强制包含 `.mimosa/` 等本地安全扫描产物。
+- **固定根目录**：`C:\projects\homelab\<项目名>\`，目录名、仓库名、Worker 名对齐。
+- **五份基线文档（docs-as-code）**：`competitive-analysis.md`、`prd.md`、`design.md`、`api.md`、`protocol.md` 随代码入库，改接口同提交改文档。
+- **双远端备份**：GitHub 私有库 + 自建 Gitea（`repos.itabas.com`），里程碑 tag 双推。
+- **忽略与安全**：`.gitignore` 强制包含 `.mimosa/`（本地安全扫描产物）、`.dev.vars` 与 `.env*`。
 
-有了它之后，开新项目不用再反复解释“记得建私有库、记得加 Gitea、别把 `.mimosa/` 交上去”。
+## 第二道门：`tdd-traffic-light`（SHA-256 冻结“判卷老师”）
 
-## 2. `tdd-traffic-light`：用 SHA-256 冻结“判卷老师”
-
-让 AI 写测试再写实现，最容易出现的作弊是**边写实现边放宽断言**。`tdd-traffic-light` 把流程强制拆成三阶段：
-
-1. **红灯阶段**：只写测试，严禁写业务代码，跑出有意义的断言失败。
-2. **冻结测试**：用脚本对测试目录生成全量 SHA-256 快照（`.tdd/test-manifest.json`）并落冻结标记 `.tdd/TESTS_FROZEN`。
-3. **绿灯与重构**：冻结期间只许改业务源码，全部跑绿并通过哈希核验后，再进入重构。
-
-关键的冻结与校验命令很轻：
+让 AI 一次写完测试和业务代码，等于让考生自己判卷。`tdd-traffic-light` 强制切成 **造红 → 冻结 → 转绿 → 重构**：
 
 ```bash
-# 生成测试文件 SHA-256 快照并冻结
+# 造红结束（跑出有意义的断言失败）后，对全部测试文件做 SHA-256 快照
 node "C:/Users/Roger Cui/.agents/skills/tdd-traffic-light/scripts/freeze-tests.mjs"
 
-# 转绿后校验快照零改动、无新增或删除测试文件
+# 转绿后校验快照零改动、无新增/删除测试、无偷加 skip/only
 node "C:/Users/Roger Cui/.agents/skills/tdd-traffic-light/scripts/verify-tests.mjs"
 ```
 
-如果还想再硬一点，可以挂上 `PreToolUse` hook（`guard-tests.mjs`），在冻结标记存在时直接拦截对测试文件的写入。软约束挡“顺手改”，硬钩子挡“存心绕”。
+软校验能防“顺手改”，挂上 `PreToolUse` hook（`guard-tests.mjs`）后，冻结期间对测试文件的写入会被直接拦截：
 
-## 3. `jev-qa-loop`：把“自认为完成”换成证据打分
+```json
+{
+  "hooks": {
+    "enabled": true,
+    "events": {
+      "PreToolUse": [
+        {
+          "matcher": "Write|Edit|ApplyPatch",
+          "hooks": [
+            {
+              "type": "process",
+              "command": "node",
+              "args": [
+                "C:/Users/Roger Cui/.agents/skills/tdd-traffic-light/scripts/guard-tests.mjs",
+                "${ZCODE_PROJECT_DIR}/.tdd/TESTS_FROZEN"
+              ],
+              "timeoutMs": 5000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
 
-单元测试管代码级正确性，管不了“页面点下去到底好不好用”。`jev-qa-loop` 的思路和红绿灯一样：**判卷与开发分离**。
+## 第三道门：`jev-qa-loop`（用证据替代自我表扬）
 
-1. 先靠真实浏览器操作或仿真 harness 收集客观证据（`assertions`、`console_errors`、`network_failures`、复现步骤与观察记录），写入 `evidence.json`。
-2. 交给外部评分脚本按 rubric 批量判定，输出三种状态：`PASS`、`FAIL`（带着最弱维度回去迭代）或 `INCONCLUSIVE`（证据不足，补证据不许硬过）。
+单元测试管逻辑，管不了页面点下去到底好不好用。`jev-qa-loop` 把“判卷与开发分离”延展到了体验验收层：
 
-这样至少能杜绝一种常见问题——AI 把“预期行为”当成“实测观察”写进总结报告。
+1. 靠真实浏览器或仿真 harness 操作功能，把客观结果（`assertions`、`console_errors`、`network_failures`、复现步骤与观察）写进 `evidence.json`。
+2. 交外部评分脚本按 rubric 输出三种状态之一：`PASS`、`FAIL`（带着最弱维度返工）或 `INCONCLUSIVE`（证据不足，不许硬过）。
 
-## 沉淀 Skill 的几点经验
+## 攒下 37 个 Skills 后的三条踩坑
 
-在陆续攒下 37 个 Skills（涵盖 UI tokens、Cloudflare 上线、拆书、视频字幕、游戏流水线等）后，有三个踩坑比较值得记一下：
+- **宁瘦勿胖**：`SKILL.md` 只放触发条件和主流程，长模板拆进 `references/`，别一次撑爆上下文。
+- **先踩坑两次再抽**：别一上来就设计“万能规范”，同类问题撞到两次再固化。
+- **正视文档冗余**：说实话，现有 37 个 Skills 里还有不少仍偏纯文字提醒，后续得继续往下沉成小校验脚本。
 
-- **宁细勿胖**：把触发条件写清楚，正文放可执行的流程和脚本，长参考资料拆进 `references/`，别一次塞满上下文。
-- **先踩坑再抽象**：不要幻想一开始就设计出完美 Skill；同一类错误撞到两次，再抽出来固化。
-- **把底线写成脚本**：文字规则管方向，SHA-256 快照、构建校验、检测脚本管底线。
+## 小结
 
-## 小结与延伸
+Skill 本质是给 Agent 写操作手册，顺带逼自己把隐性的工程直觉摆到台面上。凡是不能妥协的底线，记得配上一道脚本、哈希或 hook。
 
-Skill 本质上是给 Agent 写的操作手册，但它最大的好处其实是逼着我自己把隐性的工程直觉显性化。接下来几篇会继续聊这套方法怎么落到具体的应用工厂、UI 去味和 Cloudflare 免费版治理上。
+## References
+
+- Conventional Commits：[https://www.conventionalcommits.org/](https://www.conventionalcommits.org/)
+- 关联深潜：[读「土豆姐」@poteto：为什么说 All Code Is Slop，以及她的验证金字塔](/zh/blog/poteto-all-code-is-slop-and-verification-pyramid/)
+- UI 门禁实践：[给 AI 生成的页面「去味」：Design Tokens、中国传统色与反模板实践](/zh/blog/de-slop-ai-generated-ui-practice/)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `~/.agents/skills/` 实存技能配置，2026-12-31 审核发布）。
+> **版本记录**：`v2.0`（2026-12-31 升级为深潜双语版：补齐三道门禁 SVG、`PreToolUse` hook 配置、`tdd-traffic-light` 实测命令与英文主本；`v1.0` 原发布于 `2026-09-24`）。

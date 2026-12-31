@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-label="Three-gate loop of custom agent skills">
+  <defs>
+    <style>
+      .card { fill: #f6f4ef; stroke: #d8d2c7; stroke-width: 1.5; }
+      .title { font: 700 20px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .sub { font: 500 12.5px "JetBrains Mono", ui-monospace, monospace; fill: #57534e; }
+      .g1 { fill: #e2eaf2; stroke: #1d4ed8; stroke-width: 1.5; }
+      .g2 { fill: #efe2da; stroke: #b45309; stroke-width: 1.5; }
+      .g3 { fill: #dfece5; stroke: #15803d; stroke-width: 1.5; }
+      .tag { font: 700 11.5px "JetBrains Mono", ui-monospace, monospace; fill: #44403c; }
+      .hd { font: 700 15px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .tx { font: 400 12px "Inter", "Segoe UI", system-ui, sans-serif; fill: #44403c; }
+      .code { font: 500 11px "JetBrains Mono", ui-monospace, monospace; fill: #292524; }
+      .arr { stroke: #57534e; stroke-width: 1.8; fill: none; marker-end: url(#m); }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e"/>
+    </marker>
+  </defs>
+  <rect x="4" y="4" width="912" height="312" rx="18" class="card"/>
+  <text x="38" y="46" class="title">Three-Gate Engineering Loop (~/.agents/skills/)</text>
+  <text x="38" y="68" class="sub">Turning recurring agent mistakes into reusable checklists and deterministic scripts</text>
+
+  <rect x="38" y="98" width="256" height="168" rx="12" class="g1"/>
+  <text x="56" y="124" class="tag">GATE 1 · SETUP</text>
+  <text x="56" y="149" class="hd">engineering-standards</text>
+  <text x="56" y="176" class="tx">• Fixed root: C:\projects\homelab</text>
+  <text x="56" y="196" class="tx">• 5 baseline docs (docs-as-code)</text>
+  <text x="56" y="216" class="tx">• GitHub private + Gitea dual remote</text>
+  <text x="56" y="242" class="code">.mimosa/ ignored · Conventional</text>
+
+  <path d="M294 182 L328 182" class="arr"/>
+
+  <rect x="332" y="98" width="256" height="168" rx="12" class="g2"/>
+  <text x="350" y="124" class="tag">GATE 2 · CODE CORRECTNESS</text>
+  <text x="350" y="149" class="hd">tdd-traffic-light</text>
+  <text x="350" y="176" class="tx">• Red: failing tests only</text>
+  <text x="350" y="196" class="tx">• Freeze: SHA-256 test manifest</text>
+  <text x="350" y="216" class="tx">• Green: code-only + PreToolUse hook</text>
+  <text x="350" y="242" class="code">freeze-tests / verify-tests</text>
+
+  <path d="M588 182 L622 182" class="arr"/>
+
+  <rect x="626" y="98" width="256" height="168" rx="12" class="g3"/>
+  <text x="644" y="124" class="tag">GATE 3 · ACCEPTANCE</text>
+  <text x="644" y="149" class="hd">jev-qa-loop</text>
+  <text x="644" y="176" class="tx">• Real browser / harness evidence</text>
+  <text x="644" y="196" class="tx">• External rubric scoring</text>
+  <text x="644" y="216" class="tx">• PASS / FAIL / INCONCLUSIVE</text>
+  <text x="644" y="242" class="code">evidence.json (no self-grading)</text>
+
+  <text x="38" y="294" class="sub">Rule of thumb: prose handles intent; scripts, hashes, and hooks enforce the floor.</text>
+</svg>
