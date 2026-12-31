@@ -1,0 +1,36 @@
+---
+import { getCollection } from "astro:content";
+import PostDetailView from "../../../views/PostDetailView.astro";
+import {
+  published,
+  postsByLang,
+  sortedPosts,
+  buildTranslationMap,
+  getCanonicalSlug,
+} from "../../../utils/posts";
+
+export async function getStaticPaths() {
+  const all = published(await getCollection("blog"));
+  const zhSorted = sortedPosts(postsByLang(all, "zh"));
+  const pairMap = buildTranslationMap(all);
+
+  return zhSorted.map((post, idx) => {
+    const slug = getCanonicalSlug(post);
+    const pair = pairMap.get(slug);
+    return {
+      params: { slug },
+      props: {
+        post,
+        prev: idx > 0 ? zhSorted[idx - 1] : undefined,
+        next: idx < zhSorted.length - 1 ? zhSorted[idx + 1] : undefined,
+        enPost: pair?.en,
+        zhPost: post,
+      },
+    };
+  });
+}
+
+const { post, prev, next, enPost, zhPost } = Astro.props;
+---
+
+<PostDetailView post={post} viewLang="zh" prev={prev} next={next} enPost={enPost} zhPost={zhPost} />

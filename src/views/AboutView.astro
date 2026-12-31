@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../data/site";
+import { UI, localizePath, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].about;
+
+const STACK = [
+  "Java", "Go", "Python", ".NET", "Vue", "React", "Linux", "Docker", "Ansible",
+  "Oracle", "SQL Server", "Redis", "Astro", "Cloudflare Workers", "Claude Code",
+];
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} enHref="/about/" zhHref="/zh/about/">
+  <div class="py-10 sm:py-14">
+    <div class="flex flex-wrap items-center gap-5">
+      <img src="/images/avatar.jpg" alt={SITE.author.name} width="88" height="88" loading="lazy"
+        class="size-22 rounded-2xl border border-line object-cover" />
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">{SITE.author.name}</h1>
+        <p class="mt-1 font-mono text-sm text-faint">@{SITE.author.handle} · {t.meta}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {
+            t.hobbies.map((h) => (
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted">
+                <span aria-hidden="true">{h.emoji}</span>
+                {h.label}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="prose mt-10 max-w-3xl">
+      <p>{t.bio1}</p>
+      <blockquote>
+        <p>{t.quote}</p>
+      </blockquote>
+      <p>
+        {t.bio2Prefix}<a href="https://apps.itabas.com" target="_blank" rel="noopener">{t.bio2Apps}</a>{t.bio2Mid}<a href={localizePath("/ai", lang)}>{t.bio2Ai}</a>{t.bio2End}
+      </p>
+
+      <h2>{t.timelineTitle}</h2>
+      <ul>
+        {t.timeline.map((item) => (
+          <li><strong>{item.year}</strong> — {item.text}</li>
+        ))}
+      </ul>
+
+      <h2>{t.stackTitle}</h2>
+      <p>
+        {STACK.map((s) => (
+          <span class="mr-1.5 mb-1.5 inline-block rounded-md bg-elevated px-2 py-0.5 font-mono text-xs text-muted">{s}</span>
+        ))}
+      </p>
+
+      <h2>{t.findMeTitle}</h2>
+      <ul>
+        <li><a href={SITE.social.github} target="_blank" rel="noopener">GitHub · @{SITE.author.handle}</a></li>
+        {SITE.social.links.map((l) => (
+          <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>
+        ))}
+        <li><a href="/rss.xml">{t.rssLabel}</a></li>
+        <li><a href="/zh/rss.xml">{t.rssZhLabel}</a></li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

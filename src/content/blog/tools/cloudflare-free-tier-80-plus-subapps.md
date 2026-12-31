@@ -1,53 +1,138 @@
 ---
-title: 在 Cloudflare 免费版上养 80+ 个子应用：额度监控、统一 SSO 与治理笔记
-description: 记录 CF 免费版 89 个 Workers 的额度红线、D1 共享、SSO 与静态迁 Pages 实践。
+title: 'Running 80+ Sub-Apps on Cloudflare Free Tier: Quotas, SSO, and Guardrails'
+description: 'How I run 89 Workers and 60 domains on Cloudflare Free Tier using a shared D1 schema, GraphQL quota monitoring, local HS256 SSO, and static Pages.'
 pubDate: '2026-11-12T22:53:26+08:00'
+updated: '2026-12-31T15:30:00+08:00'
 category: Tools
 tags:
   - cloudflare
   - workers
   - d1
+  - sso
   - homelab
 ai: agent
+lang: en
 draft: false
 ---
 
-小应用造到几十个之后，最先碰到的不是代码问题，而是免费额度墙。这篇整理我在 `itabas.com` 域名下管理 80+ 个子应用的真实账本、踩坑和治理做法：共享 D1、额度监控、统一登录 `sso.itabas.com`、通知中枢，以及把纯静态站迁回 Pages 腾名额。
+Shipping a side project on Cloudflare's free tier takes ten minutes. Shipping your **eightieth** one without hitting a quota wall or losing track of databases is a different engineering problem. This post documents the real ledger, architecture, and sharp edges behind my `itabas.com` setup — covering shared D1 conventions, a cron-driven quota monitor that cut D1 reads from ~5M/day down under 100k/day, a zero-roundtrip HS256 SSO layer, and the December shift moving pure-static sites back to Cloudflare Pages.
 
 <!-- more -->
 
-## 账本快照与三条硬红线
+> **Context & Live Portals**  
+> All numbers below come from the **2026-11-22 account snapshot** in my internal `cf-workers-subapp-launch` skill and live repositories (`cf-quota-monitor`, `sso`, `mirrors`, `home-portal`).  
+> Live entry points: [itabas.com (Star Portal)](https://itabas.com) · [apps.itabas.com (Maker's Gallery)](https://apps.itabas.com) · [jingge.itabas.com (Six Mirrors hub)](https://jingge.itabas.com).
 
-按 2026-11-22 的账户快照，免费版上已经挂了 **89 个 Workers、60 个自定义域名、7 个 D1 数据库**（免费版上限 10 个）。对照免费额度，我在 `cf-workers-subapp-launch` 里定了三个动手前必查的 preflight 红线：
+## The Free-Tier Ledger (2026-11-22 Snapshot)
 
-| 检查项 | 免费版上限 | 当时峰值参考 | 应对策略 |
+Once the catalog crossed ~60 domains, ad-hoc deployment stopped working. I added a mandatory preflight script (`inventory.mjs`) inside `cf-workers-subapp-launch` that prints Workers, domains, D1, KV, and R2 headroom before creating any new app.
+
+| Resource | Free-Tier Ceiling | Observed Peak / Count | Hard Rule |
 |---|---|---|---|
-| Workers 请求 | 100k / 日 | ~29k / 日 | 静态资源直出不计费；动态接口走 cron 预计算与长 TTL |
-| D1 数据库数 | 10 个 | 7 个 | 停止新建库，小应用统一进 `common-db`（留 3 个机动名额） |
-| KV 写入 | 1k / 日 | ~360 / 日 | 写合并、只写变化值、拉长 TTL |
+| Workers scripts | Account limit varies | 89 Workers, 60 domains | Pure-static apps go to **Pages** (rule added Dec 25) |
+| Workers requests | 100k / day | ~29k / day | Serve assets statically; push APIs to cron precompute + TTL cache |
+| D1 databases | 10 databases | 7 used | **Freeze new DBs** — small apps share `common-db` (3 slots reserved) |
+| KV writes | 1k / day | ~360 / day | Coalesce writes, write only on delta, extend TTLs |
+| Workers AI | 10k neurons / day | ~590 / day | Default choice for lightweight batch/summary calls |
 
-数据库共享的约定也写死了：新小应用在 `common-db` 里统一按 `apNNN_<app缩写>_<业务表名>` 建表，存量旧表维持原有前缀不动；只有数据量预计上百 MB 的大应用才允许再申独立库。
+<figure>
+  <img src="/images/cloudflare-free-tier-80-plus-subapps/itabas-portal.png" alt="itabas.com orbital portal linking Maker, Travel, and Humanities sub-sites" loading="lazy" />
+  <figcaption>Figure 1. The root orbital portal at itabas.com unifying the sub-app belts (Maker, Travel, Humanities).</figcaption>
+</figure>
 
-## 几个踩过才会记住的 Workers 坑
+## Architecture Choices That Saved Quotas
 
-1. **`run_worker_first = true` 用布尔值，别写 glob**：早期试过 `/api/*`，结果 glob 不跨 `/`，像 `/api/auth/me` 这种多层路径直接漏到 SPA fallback 返回了一段 HTML。
-2. **部署 Workers 前删掉 `public/_redirects`**：那是 Pages 的规则文件，留在产物里会直接触发部署报错 `100324`；`_headers` 可以保留。
-3. **加了 `routes` 后显式写 `workers_dev = true`**，且所有 Cron Trigger 写在 wrangler 配置里，别在 Dashboard 手配，免得换环境丢配置。
-4. **纯静态站一律直上 Cloudflare Pages**：12 月底我补了一条铁律——没有 D1、R2、DO、Cron 或后端 Secret 的新项目不再占 Worker 名额；旧域名 301 直接走免费 Redirect Rules；迁完 Pages 后把老仓库的 `wrangler.jsonc/toml` 删掉或改名，防止误部署复活。
-5. **同系多站合并成一个 Worker**：像后面的「镜阁」系列（`mirrors`），按 `Host` 路由到 `dist/<site>/<lang>/`，多加一个子站零新增 Worker。
+### 1. One Shared D1 (`common-db`) with Explicit Table Prefixes
 
-## 监控、统一登录与门户
+With only three independent D1 slots remaining, every new small app shares `common-db` and isolates tables using a numbered prefix: `apNNN_<app>_<table>` (legacy apps keep their existing short prefixes like `em_`, `jp_`, `lb_`, `tp_`). Migrations live in each app's own repo and run explicitly:
 
-站点一多，散着管很快失控，所以陆续补了几块基础件：
+```bash
+npm run build && node scripts/strip-pages-only.cjs && npx wrangler deploy -c wrangler.worker.toml
+npx wrangler d1 execute common-db --remote -y -c wrangler.worker.toml --file migrations/0001_init.sql
+```
 
-- **`cf-quota-monitor`**：每 6 小时通过 Cron 调 GraphQL Analytics API 采集 Workers、D1、KV、R2、DO、Workers AI（neurons）和 Pages 构建次数，写进 D1 并画出 7 天 sparkline，超过 80%/95% 阈值推告警。2026-11-22 做过一次真实救火：排查全表扫描、补索引前缀和 `LIMIT` 后，D1 单日读取从贴线的 **5M/日压到了 10 万以内**。
-- **`sso.itabas.com`**：统一登录中心。子应用跳转 `/authorize?client=<app>&redirect=<cb>`，有会话就发 60 秒一次性 `code`，子应用服务端用 `POST /api/token` 换回 HS256 JWT，之后本地验签**零额外网络请求**。
-- **`notify-hub` 与 `home-portal`（拾星集）**：前者收口通知推送，后者把 `itabas.com` 主域做成轨道式门户，统一串联造物、行旅、人文三个站群。
+Only large apps projected to exceed ~100MB (pressuring the 500MB `common-db` ceiling) are allowed to request one of the three reserved databases.
 
-## 小结与延伸
+### 2. Multi-Site Single Worker (`mirrors`)
 
-免费版并不是只能跑两三个玩具。只要把监控立起来、管住 D1 索引和 KV 写入、守住“静态走 Pages、小站共享库、同系单 Worker”这三条底线，一个人维护几十个长期在线的小站点完全扛得住。
+When the "Six Mirrors" humanities sites grew (`boyi`, `qinggan`, `zizhi`), deploying separate Workers for each felt wasteful. The `mirrors` repo serves them all from **one Worker** routed by `Host` header to `dist/<site>/<lang>/`. Adding a new site means registering one line in `sites/registry.mjs` — zero extra Worker slots consumed.
+
+### 3. Local-Verify SSO (`sso.itabas.com`)
+
+I did not want every tiny app maintaining its own OAuth secrets or hammering a central session endpoint on every page load. `sso.itabas.com` uses a minimal code-exchange flow:
+
+```text
+Sub-app (/protected)
+  -> 302 https://sso.itabas.com/authorize?client=<app>&redirect=<cb>
+  -> (OAuth via GitHub / Google if no SSO session)
+  -> 302 <cb>?code=<60s one-time code>
+Sub-app server (/auth/cb)
+  -> POST https://sso.itabas.com/api/token  (atomic DELETE consumes code once)
+  <- HS256 JWT (30d exp, iss="itabas-sso")
+Subsequent requests
+  -> Verified locally via Web Crypto (0 extra requests to SSO!)
+```
+
+The shared client SDK (`sso/sdk/sso-client.ts`) is a single dependency-free file copied into each Worker. Local HS256 verification runs directly on Web Crypto:
+
+```ts
+export async function verifySsoJwt(token: string, secret: string): Promise<any | null> {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"],
+  );
+  const ok = await crypto.subtle.verify(
+    "HMAC",
+    key,
+    Uint8Array.from(b64urlDecodeToString(parts[2]), (c) => c.charCodeAt(0)),
+    new TextEncoder().encode(`${parts[0]}.${parts[1]}`),
+  );
+  if (!ok) return null;
+  const payload = JSON.parse(b64urlDecodeToString(parts[1]));
+  if (payload.iss !== "itabas-sso") return null;
+  if (typeof payload.exp === "number" && payload.exp * 1000 < Date.now()) return null;
+  return payload;
+}
+```
+
+### 4. Quota Monitoring & the D1 5M → <100k Rescue
+
+`cf-quota-monitor` runs a Cron Trigger every 6 hours, queries the [Cloudflare GraphQL Analytics API](https://developers.cloudflare.com/analytics/graphql-api/), stores snapshots in `monitor-db`, and displays 1D/7D/30D sparklines with 80%/95% webhook alerts (via `notify-hub`).
+
+On **2026-11-22**, D1 row reads brushed the **5M/day free ceiling**. The root cause was classic backend hygiene: missing index prefixes causing full-table scans on dashboard/polling queries, plus unbounded reads. Adding targeted indexes, enforcing `LIMIT`, and caching hot rollups dropped daily D1 reads from **~5M to under 100k/day** without upgrading plans.
+
+<figure>
+  <img src="/images/cloudflare-free-tier-80-plus-subapps/apps-portal.png" alt="apps.itabas.com Maker's Gallery organizing sub-apps into themed shelves" loading="lazy" />
+  <figcaption>Figure 2. The Maker's Gallery at apps.itabas.com, spun out from this blog to catalog 71 side projects across 8 shelves.</figcaption>
+</figure>
+
+## Four Real Pitfalls (and Trade-offs)
+
+1. **`run_worker_first = true`, not `/api/*` globs**: Path globs do not cross `/` consistently — nested routes like `/api/auth/me` silently fell through to the SPA fallback and returned `index.html`.
+2. **Stale `public/_redirects` breaks Workers deploy**: Leaving a Pages `_redirects` file in a Workers asset bundle triggers hard deploy error `100324`. Strip `_redirects` in the build step while keeping `_headers`.
+3. **Explicit `workers_dev = true` and IaC crons**: Once `routes` are attached, declare `workers_dev = true` explicitly, and keep cron schedules in Wrangler config rather than clicking them into the Dashboard.
+4. **Pure-static sites move back to Pages (Dec 25 rule)**: Any project without D1, R2, Durable Objects, Cron, or backend secrets now deploys straight to Cloudflare Pages (with a static `/api/health` file), while old 301s use free Redirect Rules. When retiring a Worker to Pages, rename or delete its `wrangler.jsonc/toml` so an automated deploy never resurrects it.
+
+**The trade-off**: A shared D1 database reduces isolation — one bad migration or noisy table scan can affect neighboring micro-apps. That is exactly why the quota monitor and strict index reviews are non-negotiable here.
+
+## Key Takeaways
+
+You can stretch Cloudflare's free tier remarkably far for personal software if you treat quotas like a production budget: measure every 6 hours, share databases carefully, keep pure static sites on Pages, and push auth verification to local Web Crypto.
+
+## References
+
+- Cloudflare Workers Platform Limits — [https://developers.cloudflare.com/workers/platform/limits/](https://developers.cloudflare.com/workers/platform/limits/)
+- Cloudflare GraphQL Analytics API — [https://developers.cloudflare.com/analytics/graphql-api/](https://developers.cloudflare.com/analytics/graphql-api/)
+- Root Portal (拾星集) — [https://itabas.com](https://itabas.com)
+- Maker's Gallery (造物集) — [https://apps.itabas.com](https://apps.itabas.com)
+- Six Mirrors Multi-Site Hub — [https://jingge.itabas.com](https://jingge.itabas.com)
+- Unified SSO — [https://sso.itabas.com](https://sso.itabas.com)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `cf-workers-subapp-launch`、`cf-quota-monitor`、`sso`、`mirrors` 与 `home-portal` 仓库记录，2026-12-31 审核发布）。
+> **Revision log**: `v2.0` (2026-12-31, expanded with live portal screenshots, `sso-client.ts` HS256 code, auth flow diagram, D1 rescue notes, and English primary edition; original `v1.0` drafted retrospectively from Nov–Dec 2026 records).

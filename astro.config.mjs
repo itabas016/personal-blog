@@ -8,6 +8,13 @@ import { SITE } from "./src/data/site";
 export default defineConfig({
   site: SITE.url,
   trailingSlash: "ignore",
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "zh"],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
   integrations: [
     sitemap({
       // /apps 是跳转造物集的重定向 stub（noindex），不进 sitemap

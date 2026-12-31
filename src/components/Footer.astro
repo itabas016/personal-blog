@@ -1,7 +1,15 @@
 ---
-import { SITE } from "../data/site";
+import { SITE, getNav } from "../data/site";
+import { UI, localizePath, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang];
+const nav = getNav(lang);
 const year = new Date().getFullYear();
-const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 const socialLinks = [
   { label: "Facebook", href: SITE.social.facebook },
@@ -17,26 +25,27 @@ const socialLinks = [
     <div>
       <p class="font-mono font-bold">ITABAS</p>
       <p class="mt-2 leading-relaxed text-muted">
-        © 2016–{year} {SITE.author.name}（{SITE.author.handle}）
+        © 2016–{year} {SITE.author.name} ({SITE.author.handle})
       </p>
-      <p class="mt-1 text-faint">Human reviewed · AI assisted</p>
+      <p class="mt-1 text-faint">{t.footer.tagline}</p>
     </div>
-    <nav class="flex flex-col gap-2" aria-label="页脚导航">
-      {SITE.nav.map((item) => (
+    <nav class="flex flex-col gap-2" aria-label={t.footerNavLabel}>
+      {nav.map((item) => (
         <a
           class="text-muted transition-colors hover:text-default"
           href={item.href}
-          target={isExternal(item.href) ? "_blank" : undefined}
-          rel={isExternal(item.href) ? "noopener" : undefined}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener" : undefined}
         >
           {item.label}
-          {isExternal(item.href) && <span aria-hidden="true" class="text-xs">↗</span>}
+          {item.external && <span aria-hidden="true" class="text-xs">↗</span>}
         </a>
       ))}
-      <a class="text-muted transition-colors hover:text-default" href="/search">Search</a>
+      <a class="text-muted transition-colors hover:text-default" href={localizePath("/search", lang)}>{t.footer.search}</a>
     </nav>
     <div class="flex flex-col gap-2">
-      <a class="text-muted transition-colors hover:text-default" href="/rss.xml">RSS</a>
+      <a class="text-muted transition-colors hover:text-default" href="/rss.xml">{t.footer.rss}</a>
+      <a class="text-muted transition-colors hover:text-default" href="/zh/rss.xml">{t.footer.rssZh}</a>
       <a class="text-muted transition-colors hover:text-default" href="/llms.txt">llms.txt <span class="text-faint">(for AI agents)</span></a>
       {SITE.social.links.map((l) => <a class="text-muted transition-colors hover:text-default" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}
     </div>
@@ -45,7 +54,7 @@ const socialLinks = [
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 py-4 text-sm sm:px-8">
       {
         socialLinks.map((s) => (
-          <a class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent" href={s.href} target="_blank" rel="noopener noopener-noreferrer" aria-label={s.label}>
+          <a class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
             {s.label} <span class="text-[10px] text-faint">↗</span>
           </a>
         ))

@@ -1,4 +1,5 @@
 import type { CollectionEntry } from "astro:content";
+import type { Locale } from "../i18n/ui";
 
 export type Post = CollectionEntry<"blog">;
 
@@ -6,6 +7,30 @@ export function published(posts: Post[]): Post[] {
   if (import.meta.env.DEV) return posts;
   const now = Date.now();
   return posts.filter((p) => !p.data.draft && p.data.pubDate.valueOf() <= now);
+}
+
+export function getCanonicalSlug(post: Post): string {
+  return post.id.replace(/^zh\//, "");
+}
+
+export function postsByLang(posts: Post[], lang: Locale): Post[] {
+  return posts.filter((p) => p.data.lang === lang);
+}
+
+export function getPostHref(post: Post, viewLang: Locale): string {
+  const slug = getCanonicalSlug(post);
+  return viewLang === "zh" ? `/zh/blog/${slug}/` : `/blog/${slug}/`;
+}
+
+export function buildTranslationMap(posts: Post[]): Map<string, { en?: Post; zh?: Post }> {
+  const map = new Map<string, { en?: Post; zh?: Post }>();
+  for (const p of posts) {
+    const slug = getCanonicalSlug(p);
+    const entry = map.get(slug) ?? {};
+    entry[p.data.lang] = p;
+    map.set(slug, entry);
+  }
+  return map;
 }
 
 export function byDateDesc(a: Post, b: Post): number {

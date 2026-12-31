@@ -1,7 +1,8 @@
 ---
-title: 多 Agent 协作与用量小票：当写代码变成「管团队」
-description: 记录多 Agent 并行拆分的适用边界，以及用 SQLite 和 Playwright 生成每日用量小票的实操。
+title: 'Multi-Agent Worktrees & Thermal-Receipt Token Bills: Managing Agents Like a Team'
+description: 'When parallel agent worktrees help vs. hurt, plus how I built a read-only SQLite + Playwright daily token receipt inspired by @randyloop.'
 pubDate: '2026-12-10T20:49:13+08:00'
+updated: '2026-12-31T15:30:00+08:00'
 category: Tools
 tags:
   - multi-agent
@@ -9,59 +10,89 @@ tags:
   - token-cost
   - tooling
 ai: agent
+lang: en
 draft: false
 ---
 
-单个 Agent 写小工具已经很顺手，但项目稍微大一点——比如多系统小游戏、前后端加资产同时改——单会话很快就会被上下文挤爆，前面定好的约定后面就开始走样。这篇记录两件配套的实践：一是用 `orca-cli`、`orchestration` 和 `game-agent-pipeline` 试多 Agent 协作后总结出的并行边界；二是做了个 `daily-bill` 小工具，把每天的 Token 用量印成一张热敏小票风 PNG 账单。
+One coding agent handles a small utility cleanly. Once a project grows into several subsystems — gameplay, persistence, UI panels, and assets moving at once — a single chat thread fills with stale assumptions and context drift. This post covers the two tools I started leaning on late this year: **coarse-grained multi-agent pipelines** (with explicit rules on when *not* to parallelize), and **`daily-bill`**, a zero-overhead thermal-receipt PNG generator that reads local SQLite logs so token spend stays visible.
 
 <!-- more -->
 
-## 多 Agent 并行：什么时候划算，什么时候亏
+> **Source & Inspiration**  
+> The thermal-receipt format for `daily-bill` was sparked by **@randyloop's tweet** ([*"今天的班就上到这儿了"*](https://x.com/randyloop/status/2102372332547571726)). The multi-agent pipeline draws from the *"Vibecoder Dream"* orchestrator-executor workflow documented inside my local `game-agent-pipeline` and `orca-cli` skills.  
+> **What I changed**: Instead of chasing "max parallelism," I treat worktree isolation strictly as a module-level tool and pair it with a concrete daily receipt so runaway retries or model mistakes show up fast.
 
-尝试多 Agent 协作后，最先学到的不是“开越多越快”，而是**拆错粒度比不开更慢**。在 `game-agent-pipeline` 里，我把编排者-执行者模式固定成一条带门禁的链条：
+## When Multi-Agent Parallelism Helps (and When It Hurts)
+
+Splitting work across multiple agents in parallel git worktrees feels productive until you spend the evening untangling merge conflicts over shared types. In `game-agent-pipeline`, I codified a strict staged chain with machine-checkable gates between stages:
 
 ```text
-Phase 0 输入 → Phase 1 GDD → Phase 2 骨架(仅新项目) → Phase 3 模块并行 fan-out
-                                        ↓                     ↓
-                                   资产串行流水线 ──────→ Phase 5 集成验收
+Phase 0 (human input) -> Phase 1 (GDD contract) -> Phase 2 (skeleton, new repos only)
+                                                          |
+                                                          v
+                                          Phase 3 (module parallel fan-out)
+                                                          |
+                                                          v
+                                          Phase 4 (serial asset pipeline) -> Phase 5 (QA)
 ```
 
-核心体会就三条：
+| Scenario | Strategy | Why |
+|---|---|---|
+| New project with >= 3 independent systems | Full pipeline (skeleton first) | Shared interfaces prevent parallel drift |
+| Existing repo adding 1–2 isolated features | GDD delta -> parallel fan-out | Low merge surface across module boundaries |
+| Single-file fix or tiny script | **Single agent sequentially** | Orchestration overhead exceeds actual work |
+| Performance, game feel, networking, balance | **Single owner only** | Cross-cutting concerns collide if split |
 
-- **只做粗粒度并行**：按“战斗系统 / 存档系统 / UI 面板”这种模块级拆分才划算；按函数级拆，merge 冲突和对齐成本会吞掉全部收益。
-- **横向关注点禁止并行**：性能优化、手感调优、联机、平衡性大调，必须交给单一负责人顺序推进。
-- **人类守住两端**：起点给明确参考和边界（GDD 就是替代人类在场的合同），终点看真实运行证据验收。小改动压根不该上流水线。
+The lesson was humbling: once coding speed rises, **interface contracts and integration review** become the real bottleneck. Running agents starts feeling less like typing and more like managing a small engineering team.
 
-配合 `orca-cli` 的独立 worktree，多个执行 Agent 各改各的目录确实干净不少，但也把工程重心推向了**接口契约设计**和**集成验收**——写代码越来越像带小团队做评审。
+## `daily-bill`: Turning Local SQLite Usage Into a Receipt
 
-## `daily-bill`：给 Token 消耗打一张热敏小票
+When you run parallel sessions across days, "how many tokens did I actually burn yesterday?" becomes hard to answer by feel. I wrote `daily-bill` to read `~/.zcode/cli/db/db.sqlite` directly — safely, even while the CLI is running — and render a crisp 480px thermal receipt at `2x` scale.
 
-高频跑 Agent 之后，一个很实际的问题是“昨天到底烧了多少 Token、哪个项目最费、缓存命中率怎么样”。与其每次查库，不如写个零负担的小工具每天自动出账。
+<figure>
+  <img src="/images/multi-agent-orchestration-and-daily-bill/daily-bill-sample.png" alt="Sanitized daily-bill thermal receipt showing token usage, cache hit rate, and 7-day trend" loading="lazy" />
+  <figcaption>Figure 1. A sanitized daily-bill receipt rendered from real local SQLite data (machine name and private repo labels scrubbed for publication).</figcaption>
+</figure>
 
-`daily-bill` 的链路很直白：
+The core collector (`daily-bill/scripts/collect.py`) opens SQLite with a read-only URI and validates every date argument before passing it as a bound parameter:
 
-1. Python 脚本 `collect.py` 用只读 URI（`mode=ro`）打开本机 `~/.zcode/cli/db/db.sqlite`（ZCode 运行中也能安全读取），聚合 `model_usage`、`tool_usage` 和 `session` 三张表；
-2. 写入 `<日期>.json`（区分主会话和 `sess_subagent_*` 子会话、按本地时区切班内/班外、计算缓存命中率）；
-3. `build.mjs` 把 JSON 注入热敏小票 HTML 模板，调 `playwright-core` 截 480px 宽的 2x PNG 存到 `~/zcode-bills/`。
+```python
+def resolve_date(s: str) -> str:
+    s = s.strip().lower()
+    if s == "today":
+        return Date.today().isoformat()
+    if s == "yesterday":
+        return (Date.today() - timedelta(days=1)).isoformat()
+    return datetime.strptime(s, "%Y-%m-%d").date().isoformat()
 
-```bash
-node "C:\Users\Roger Cui\.agents\skills\daily-bill\scripts\build.mjs" --date 2026-09-25
-python "C:\Users\Roger Cui\.agents\skills\daily-bill\scripts\collect.py" --date yesterday
+
+def open_ro() -> sqlite3.Connection:
+    if not DB.exists():
+        sys.exit(f"db not found: {DB}")
+    con = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    return con
 ```
 
-从 `2026-09-12` 到 `2026-12-25`，`~/zcode-bills/` 里已经攒下了 **213 个文件**（每日 JSON / HTML / PNG）。
+From there, `build.mjs` injects the aggregated JSON into `scripts/template.html` and uses `playwright-core` + local Chromium to save `<date>.png`, `<date>.html`, and `<date>.json` into `~/zcode-bills/` (213 files generated between `2026-09-12` and `2026-12-25`). Plan-included providers stay flagged as `plan=True` (`cost=0`), while metered providers estimate cost from OpenRouter rates using plain input, cache-read, cache-write, and output tokens.
 
-## 写小票工具时踩到的四个小坑
+## Four Bugs I Hit Building the Receipt
 
-- **SQL 参数化**：安全扫描工具 Mimosa 会拦掉 f-string 拼 SQL 的写法，改成调用点字面量 + `:d` 绑定参数就干净了。
-- **模型名大小写混乱**：库里同时出现 `GLM-5.3-Flash` 和 `glm-5.3-flash`，聚合前必须统一 `lower()` 归一化。
-- **MCP 工具名太长**：`mcp__plugin_xxx__yyy` 原样印在小票上会把版面撑爆，模板里剥前缀只留尾段。
-- **七日趋势断柱**：SQL 的 `GROUP BY` 不返回零数据日，必须在脚本里补齐空日期，否则趋势图凑不满 7 根柱子。
+1. **SQL string interpolation blocked by security lint**: Mimosa flagged f-string SQL immediately. Keeping every query as a literal string with `:d` bound parameters (plus `strptime` validation) fixed it cleanly.
+2. **Mixed-case model identifiers**: The local DB logged both `GLM-5.3-Flash` and `glm-5.3-flash`, splitting totals across two rows until normalized with `lower()`.
+3. **Long MCP tool names breaking layout**: Strings like `mcp__plugin_xxx__yyy` blew out the 480px receipt column; `shortTool()` strips prefixes and prints only the trailing action name.
+4. **Missing zero-usage days in the 7-day bar chart**: SQL `GROUP BY` skips empty days, shrinking the chart to fewer than 7 bars unless zero rows are backfilled before rendering.
 
-## 小结与延伸
+## Key Takeaways
 
-工具链一旦从“偶尔聊两句”变成“每天多 Agent 并行跑”，**协作边界**和**成本可视化**就成了刚需。先用小票把用量看明白，才谈得上后面怎么优化缓存命中、把重任务和轻任务分给不同模型。
+Multi-agent worktrees pay off only when modules are cleanly decoupled behind written contracts — and making daily spend visible as a single readable receipt changes how quickly you notice runaway loops or cold caches.
+
+## References
+
+- Receipt inspiration tweet by `@randyloop` — [https://x.com/randyloop/status/2102372332547571726](https://x.com/randyloop/status/2102372332547571726)
+- Related verification piece: [Reading @poteto and the Verification Pyramid](/blog/poteto-all-code-is-slop-and-verification-pyramid/)
+- SQLite URI read-only mode docs — [https://www.sqlite.org/uri.html](https://www.sqlite.org/uri.html)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `game-agent-pipeline`、`daily-bill` 技能文档及 `~/zcode-bills/` 产物记录，2026-12-31 审核发布）。
+> **Revision log**: `v2.0` (2026-12-31, upgraded with `@randyloop` tweet attribution, sanitized receipt PNG, `collect.py` snippet, parallelism matrix, and English primary edition; original `v1.0` published `2026-12-10`).

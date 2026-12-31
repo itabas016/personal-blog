@@ -1,15 +1,19 @@
 ---
+import type { Locale } from "../i18n/ui";
+
 interface Props {
   date: Date;
+  lang?: Locale;
   class?: string;
 }
 
-const { date, class: className = "" } = Astro.props;
+const { date, lang = "en", class: className = "" } = Astro.props;
 
-const formatted = date.toLocaleDateString("en-US", {
+const formatted = date.toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", {
   year: "numeric",
-  month: "short",
-  day: "numeric",
+  month: lang === "zh" ? "2-digit" : "short",
+  day: lang === "zh" ? "2-digit" : "numeric",
+  timeZone: "Asia/Shanghai",
 });
 ---
 

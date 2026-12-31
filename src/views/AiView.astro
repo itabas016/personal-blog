@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { UI, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].aiPage;
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} enHref="/ai/" zhHref="/zh/ai/">
+  <div class="py-10 sm:py-14">
+    <p class="font-mono text-xs tracking-widest text-faint uppercase">{t.kicker}</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+      {t.headingPrefix}<span class="text-gradient">{t.headingAccent}</span>
+    </h1>
+    <p class="mt-4 max-w-2xl leading-relaxed text-muted">{t.intro}</p>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2">
+      <section class="rounded-2xl border border-line bg-surface p-6">
+        <p class="font-mono text-xs text-accent">{t.l1Tag}</p>
+        <h2 class="mt-2 text-lg font-semibold">{t.l1Title}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          {t.l1Body1}<code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">ai</code>{t.l1Body2}
+        </p>
+        <ul class="mt-4 space-y-3 text-sm">
+          {
+            t.levels.map((l) => (
+              <li class="rounded-xl border border-line/60 bg-elevated/50 p-3">
+                <p class="font-medium">
+                  {l.title} <span class="ml-1 text-xs text-faint">{l.badge}</span>
+                </p>
+                <p class="mt-1 leading-relaxed text-muted">{l.desc}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-surface p-6">
+        <p class="font-mono text-xs text-accent">{t.l2Tag}</p>
+        <h2 class="mt-2 text-lg font-semibold">{t.l2Title}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          {t.l2BodyPrefix}<span class="text-default">{t.l2BodyStrong}</span>{t.l2BodyMid}
+          <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">AGENTS.md</code> &amp;
+          <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs">docs/AI-EDITORIAL.md</code>.
+        </p>
+        <h3 class="mt-5 text-sm font-semibold">{t.l2RulesTitle}</h3>
+        <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
+          {t.l2Rules.map((rule) => <li>{rule}</li>)}
+        </ul>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-surface p-6">
+        <p class="font-mono text-xs text-accent">{t.l3Tag}</p>
+        <h2 class="mt-2 text-lg font-semibold">{t.l3Title}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          {t.l3Body1}
+          <a class="text-accent hover:underline" href="/llms.txt">/llms.txt</a>{t.l3Body2}
+          <a class="text-accent hover:underline" href="/robots.txt">robots.txt</a>{t.l3Body3}
+          <a class="text-accent hover:underline" href="/rss.xml">/rss.xml</a>{t.l3Body4}
+          <a class="text-accent hover:underline" href="/zh/rss.xml">/zh/rss.xml</a>{t.l3Body5}
+        </p>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-surface p-6">
+        <p class="font-mono text-xs text-accent">{t.l4Tag}</p>
+        <h2 class="mt-2 text-lg font-semibold">{t.l4Title}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{t.l4Body}</p>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-elevated/50 p-4 font-mono text-xs leading-relaxed">
+          <p class="text-faint">$ npm run new-post -- "Title" --slug my-post --bilingual</p>
+          <p class="text-faint">$ npm run build  <span class="text-emerald-400">{t.l4Comment}</span></p>
+          <p class="text-faint">$ git commit -m "post(my-post): …" &amp;&amp; PR</p>
+        </div>
+      </section>
+    </div>
+
+    <p class="mt-10 text-sm text-faint">
+      {t.issuePrefix}<a class="text-accent hover:underline" href="https://github.com/itabas016">GitHub</a>{t.issueSuffix}
+    </p>
+  </div>
+</BaseLayout>

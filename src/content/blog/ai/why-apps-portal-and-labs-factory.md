@@ -1,7 +1,8 @@
 ---
-title: Vibe Coding 两个月后，为什么我单独拆出「造物集」和灵感工厂
-description: 聊一聊把应用陈列迁出博客独立成造物集，以及搭建 Labs 灵感实验工厂接住碎念头的思路。
+title: 'Why I Spun Out apps.itabas.com and Built a Labs Factory for Stray Ideas'
+description: 'Moving 71 side projects out of this blog into a standalone gallery, and building labs.itabas.com to filter and turn fleeting links into specs.'
 pubDate: '2026-10-04T15:23:41+08:00'
+updated: '2026-12-31T16:00:00+08:00'
 category: AI
 tags:
   - vibe-coding
@@ -9,55 +10,73 @@ tags:
   - labs
   - product
 ai: agent
+lang: en
 draft: false
 ---
 
-博客改版时我把 `/apps` 页面塞进了博客里，以为最多挂十来个小工具。没想到和 AI 结对做东西的速度远超预期，不到两个月，站点数量就膨胀到让博客导航显臃肿的程度。这篇记录两件事：一是 9 月 25 日为什么把应用陈列拆出博客做成独立的「造物集」（`apps.itabas.com`），二是为了解决“灵感一闪就忘”搭起来的「灵感实验工厂」（`labs.itabas.com`）。
+When I rebuilt this blog in late August, I tucked an `/apps` showcase page inside it, expecting maybe a dozen small experiments. Two months of pairing with coding agents blew past that assumption. On September 25 I ripped `/apps` out into its own standalone site ([apps.itabas.com](https://apps.itabas.com)), and shortly after leaned into **Labs** ([labs.itabas.com](https://labs.itabas.com)) to stop good ideas from dying in browser bookmarks. This post explains both splits — and the less glamorous bottleneck that shows up once coding gets cheap: **curation and restraint**.
 
 <!-- more -->
 
-## 从 `/apps` 到独立的「造物集」
+> **Live Portals & Repo Context**  
+> [apps.itabas.com (Maker's Gallery)](https://apps.itabas.com) · [labs.itabas.com (Idea Factory)](https://labs.itabas.com) · [novel.itabas.com](https://novel.itabas.com) · [englishmate.itabas.com](https://englishmate.itabas.com) · [ecom-dashboard.itabas.com](https://ecom-dashboard.itabas.com).  
+> Git boundary: commit `cdb5bc9` and `bc7eafb` in `personal-blog` moved app cards out to `apps-portal`, leaving `/apps` as a lightweight redirect stub.
 
-早期把应用列表放进博客很省事，改一个 `src/data/apps.ts` 就完事。但很快冒出两个现实问题：
+## Splitting `/apps` Out of the Blog
 
-1. **内容定位打架**：博客是用来读长文和记笔记的，应用墙越塞越长，首页和导航焦点都被抢走。
-2. **数据与迭代节奏不同**：应用上下架频率远高于写文章，把 70 多个卡片和封面图都绑在博客构建里没必要。
+Early on, editing a single `src/data/apps.ts` felt convenient. By late September two tensions made the separation obvious:
 
-9 月 25 日，`personal-blog` 做了一次干净的减法：移除首页速览区与 `apps.ts`，导航里的 `Apps` 改成外链指向 `apps.itabas.com`，旧路径 `/apps` 留一个重定向 stub 兜底。
+1. **Competing focus**: A blog is for long-form writing and searchable notes; an expanding app wall hijacked the homepage and nav bar.
+2. **Different release cadence**: Side apps change status weekly (`live`, `wip`, `building`) and carry hero covers — rebuilding the whole blog every time an app moved wasn't worth it.
 
-独立后的 `apps-portal`（造物集）按主题拆了八个书架，目前一共收了 **71 个应用条目**（含运营中、迭代中和建设中）：
+Today `apps-portal` tracks **71 entries across 8 themed shelves**:
 
-- **学与练**：`reading-challenge`（认知书单读书会）、`immersive-reading`、`englishmate`、`prefix-portal`、`3d-study`、`zitie` 等
-- **AI 工坊**：`novelist-agent`（AI 小说工坊）、`lingxi`（灵犀）、`labs`、`jev-dashboard`、`tabs`、`market-portal` 等
-- **声与影 / 星与野 / 人间烟火 / 古与今 / 手边工具 / 杂七杂八**
+| Shelf | Examples |
+|---|---|
+| `01` Study | `reading-challenge`, `immersive-reading`, `book-unbound`, `englishmate`, `prefix-portal`, `3d-study`, `zitie` |
+| `02` AI Lab | `novelist-agent`, `lingxi`, `labs`, `tabs`, `jev-dashboard`, `market-portal` |
+| `03–08` Media, Cosmos, Life, History, Tools, Misc | Travel trilogy, Six Mirrors hub, `got-wiki`, `qihun`, utilities |
 
-把陈列单独拆出来之后，博客重新回到安静写作的定位，造物集也能放开手脚做书架、印章图标和状态标注。
+<figure>
+  <img src="/images/cloudflare-free-tier-80-plus-subapps/apps-portal.png" alt="apps.itabas.com Maker's Gallery displaying themed shelves" loading="lazy" />
+  <figcaption>Figure 1. The standalone Maker's Gallery at apps.itabas.com, freeing the blog to stay focused on essays.</figcaption>
+</figure>
 
-## 为什么还需要「Labs 灵感实验工厂」
+## Why I Built `labs.itabas.com` for Idea Decay
 
-写代码变快之后，新的瓶颈不再是“能不能做出来”，而是**灵感来得太碎、也死得太快**。刷到一个有意思的开源项目、某篇帖子或一个小念头，丢进收藏夹吃灰的概率超过九成。
+Once prototyping takes an evening instead of two weeks, the bottleneck shifts from *building* to *filtering*. Most links dropped into a bookmark folder are never opened again.
 
-`labs.itabas.com` 就是为了接住这条漏斗搭的：
+`labs.itabas.com` turns capture into a structured funnel:
 
-1. **捕获**：PC 端直接粘贴链接，手机端通过 PWA 系统分享，或者浏览器书签脚本一键丢进去。
-2. **AI 调研**：后台自动抓来源并输出结构化结论——摘要、亮点、可复刻点、难度、建议技术栈，以及最关键的一句：**值不值得做**。
-3. **转产**：调研觉得靠谱就点“投入生产”，AI 流水线按“需求规格 → 技术方案与任务拆解 → 实现要点 → 验收清单”推进，每一步发通知。
+```text
+Capture (PC paste / Android PWA Share / bookmarklet)
+  -> AI Research (summary, highlights, cloneable angle, difficulty, stack, worth-it verdict)
+  -> Promote to Production (spec -> architecture & task breakdown -> checkpoints -> acceptance checklist)
+  -> Notifications (push updates on each milestone)
+```
 
-工程上故意把执行平面 `labs-runner` 拆成了独立私有仓库，和 Web 端只靠 taskbook schema 与 runner 协议解耦。后面还加了 RFC-001（Agent 工作区）和 RFC-002（多 Bot 频道工作台 + Google Jules 云端异步执行器）。
+<figure>
+  <img src="/images/why-apps-portal-and-labs-factory/labs-factory.jpg" alt="Labs idea factory hero artwork" loading="lazy" />
+  <figcaption>Figure 2. Labs hero visual from the apps-portal catalog — capturing stray links before they fade into bookmarks.</figcaption>
+</figure>
 
-## 当代码变便宜之后，真正的稀缺品是什么
+Architecturally, the execution plane (`labs-runner`) lives in a **separate private repository**, decoupled from the web UI via a taskbook schema and runner protocol so protocol changes commit together cleanly. Later specs (`RFC-001` Agent Workspace and `RFC-002` Multi-Bot Channel + Google Jules async cloud VM) added optional external webhooks (`/api/v1/inbound/capture`) and GitHub repo/PR queries via Wrangler secrets (`AI_API_KEY`, `JULES_API_KEY`, `VAPID_*`, `GITHUB_TOKEN`).
 
-折腾了两个月，最大的体感其实是克制比产出难得多。过去做一个原型要搭两周，所以动手前会反复掂量；现在一两个晚上就能跑出带域名、带数据库的可用版本，很容易陷入“看到什么都想造一个”的冲动。
+## Trade-offs: The Hidden Cost of Cheap Code
 
-真正稀缺的是两样东西：
+Having 71 catalog entries sounds exciting until you realize how many sit in `building` or `wip` (`drama-studio`, `mixcut`, `tabs`). The real scarcity in 2026 is not keystrokes — it is **attention and willingness to archive**. A gallery is useful only if you prune ruthlessly and keep investing in the handful of tools you actually open every week.
 
-- **筛选与淘汰**：明确哪些条目停在 `building` 或直接归档，不再往里面填维护时间。
-- **持续被使用**：自己日常真的会打开的东西（比如学英语、拆书、看额度、记账），才值得反复打磨。
+## Key Takeaways
 
-## 小结与延伸
+Separating writing (`tech.itabas.com`), curation (`apps.itabas.com`), and triage (`labs.itabas.com`) kept every repo smaller and sharper. When building becomes effortless, the most valuable feature of a pipeline is saying *"skip this one."*
 
-拆出「造物集」解决的是**陈列与定位**，搭出「Labs」解决的是**灵感筛选与流水线化**。下一篇聊聊这批站点多起来之后遇到的视觉通病——怎么给 AI 生成的页面「去味」。
+## References
+
+- Maker's Gallery — [https://apps.itabas.com](https://apps.itabas.com)
+- Labs Idea Factory — [https://labs.itabas.com](https://labs.itabas.com)
+- Featured live apps: [novel.itabas.com](https://novel.itabas.com) · [englishmate.itabas.com](https://englishmate.itabas.com) · [ecom-dashboard.itabas.com](https://ecom-dashboard.itabas.com)
+- Related post: [Running 80+ Sub-Apps on Cloudflare Free Tier](/blog/cloudflare-free-tier-80-plus-subapps/)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 2026-09 至 2026-12 `personal-blog`、`apps-portal` 与 `labs` 仓库记录，2026-12-31 审核发布）。
+> **Revision log**: `v2.0` (2026-12-31, upgraded with `apps-portal` & `labs` visuals, decoupled `labs-runner` architecture, exact commit anchors, and English primary edition; original `v1.0` published `2026-10-04`).

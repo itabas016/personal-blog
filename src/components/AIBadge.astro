@@ -1,14 +1,18 @@
 ---
+import { UI, type Locale } from "../i18n/ui";
+
 interface Props {
   level: "human" | "co-authored" | "agent";
+  lang?: Locale;
   class?: string;
 }
 
-const { level, class: className = "" } = Astro.props;
+const { level, lang = "en", class: className = "" } = Astro.props;
+const t = UI[lang].post;
 
 const META: Record<"co-authored" | "agent", { label: string; tip: string }> = {
-  "co-authored": { label: "✦ AI co-authored", tip: "人写主体，AI 协助润色与补充" },
-  agent: { label: "🤖 Agent written", tip: "Claude Code Agent 起草，人工审核后发布" },
+  "co-authored": { label: "✦ AI co-authored", tip: t.aiBadgeCoTip },
+  agent: { label: "🤖 Agent written", tip: t.aiBadgeAgentTip },
 };
 
 const meta = level === "human" ? null : META[level];

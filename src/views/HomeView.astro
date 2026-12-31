@@ -1,0 +1,44 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import PostCard from "../components/PostCard.astro";
+import { UI, localizePath, type Locale } from "../i18n/ui";
+import { published, postsByLang, sortedPosts } from "../utils/posts";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].home;
+const allPublished = published(await getCollection("blog"));
+const langPosts = sortedPosts(postsByLang(allPublished, lang));
+const zhCount = postsByLang(allPublished, "zh").length;
+const latestPosts = langPosts.slice(0, 5);
+---
+
+<BaseLayout lang={lang} enHref="/" zhHref="/zh/">
+  <Hero postCount={langPosts.length} zhArchiveCount={lang === "en" ? zhCount : 0} lang={lang} />
+
+  <section class="py-6 sm:py-10">
+    <div class="flex items-baseline justify-between">
+      <h2 class="text-xl font-semibold tracking-tight">{t.latestPosts}</h2>
+      <a href={localizePath("/blog", lang)} class="text-sm text-muted transition-colors hover:text-accent">{t.allPosts}</a>
+    </div>
+    <div class="mt-5 grid gap-4">
+      {latestPosts.map((post) => <PostCard post={post} lang={lang} />)}
+    </div>
+  </section>
+
+  <section class="py-6 pb-10 sm:py-10">
+    <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <h2 class="text-lg font-semibold tracking-tight">{t.aboutTitle}</h2>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{t.aboutDesc}</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a class="text-accent hover:underline" href={localizePath("/ai", lang)}>{t.aiLink}</a>
+        <a class="text-accent hover:underline" href={localizePath("/about", lang)}>{t.aboutLink}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

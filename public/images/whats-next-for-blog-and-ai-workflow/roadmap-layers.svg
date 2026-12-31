@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 350" role="img" aria-label="Blog roadmap layers and December video pipeline">
+  <defs>
+    <style>
+      .card { fill: #f6f4ef; stroke: #d8d2c7; stroke-width: 1.5; }
+      .title { font: 700 20px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .sub { font: 500 12.5px "JetBrains Mono", ui-monospace, monospace; fill: #57534e; }
+      .done { fill: #dfece5; stroke: #15803d; stroke-width: 1.5; }
+      .next { fill: #e2eaf2; stroke: #1d4ed8; stroke-width: 1.5; }
+      .media { fill: #efe2da; stroke: #b45309; stroke-width: 1.5; }
+      .no { fill: #ffffff; stroke: #a8a29e; stroke-width: 1.3; stroke-dasharray: 5 4; }
+      .tag { font: 700 11px "JetBrains Mono", ui-monospace, monospace; fill: #44403c; }
+      .hd { font: 700 14px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .tx { font: 400 12px "Inter", "Segoe UI", system-ui, sans-serif; fill: #44403c; }
+    </style>
+  </defs>
+  <rect x="4" y="4" width="912" height="342" rx="18" class="card"/>
+  <text x="38" y="46" class="title">2027 Roadmap: What Ships Next (and What Stays Out)</text>
+  <text x="38" y="68" class="sub">From docs/ROADMAP.md + Dec 2026 multimodal pipeline experiments</text>
+
+  <rect x="38" y="96" width="268" height="156" rx="12" class="done"/>
+  <text x="56" y="122" class="tag">SHIPPED · 2026</text>
+  <text x="56" y="146" class="hd">Static Foundation + Bilingual</text>
+  <text x="56" y="172" class="tx">• Astro 5 + Tailwind 4 + Pagefind</text>
+  <text x="56" y="192" class="tx">• 58 legacy ZH + 11 EN/ZH posts</text>
+  <text x="56" y="212" class="tx">• /ai manifesto + /llms.txt + RSS</text>
+  <text x="56" y="232" class="tx">• Draft/date gate + version tags</text>
+
+  <rect x="326" y="96" width="268" height="156" rx="12" class="next"/>
+  <text x="344" y="122" class="tag">NEXT · PHASE 3–4</text>
+  <text x="344" y="146" class="hd">Reader &amp; Agent Upgrades</text>
+  <text x="344" y="172" class="tx">• Article TOC + copy-code button</text>
+  <text x="344" y="192" class="tx">• Build-time ai_tldr cache</text>
+  <text x="344" y="212" class="tx">• Static vector search over Pagefind</text>
+  <text x="344" y="232" class="tx">• Blog MCP Server + giscus + /uses</text>
+
+  <rect x="614" y="96" width="268" height="156" rx="12" class="media"/>
+  <text x="632" y="122" class="tag">EXPERIMENTS · DEC 2026</text>
+  <text x="632" y="146" class="hd">Video &amp; Studio Pipelines</text>
+  <text x="632" y="172" class="tx">• video-director (4-layer + QC)</text>
+  <text x="632" y="192" class="tx">• video-first-3s (12 hooks + QC)</text>
+  <text x="632" y="212" class="tx">• ffmpeg -14 LUFS loudness norm</text>
+  <text x="632" y="232" class="tx">• mv-studio &amp; book-studio prototypes</text>
+
+  <rect x="38" y="270" width="844" height="54" rx="12" class="no"/>
+  <text x="58" y="294" class="tag">DELIBERATELY NOT BUILDING</text>
+  <text x="58" y="313" class="tx">No heavy React/Vue SPA framework · No always-on backend DB for a static blog · No auto-merge without human review</text>
+</svg>

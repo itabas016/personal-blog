@@ -1,0 +1,18 @@
+---
+import { getCollection } from "astro:content";
+import TagDetailView from "../../../views/TagDetailView.astro";
+import { published, postsByLang, sortedPosts, getAllTags } from "../../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = postsByLang(published(await getCollection("blog")), "zh");
+  return getAllTags(posts).map(({ tag }) => ({
+    params: { tag },
+    props: { posts: sortedPosts(posts.filter((p) => p.data.tags.includes(tag))) },
+  }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<TagDetailView tag={tag!} posts={posts} lang="zh" />

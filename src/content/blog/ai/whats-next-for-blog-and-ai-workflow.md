@@ -1,7 +1,8 @@
 ---
-title: 关于博客与 AI 工作流，接下来还想折腾什么
-description: 梳理博客 ROADMAP Phase 3-4 的 AI 演进计划、多模态管线实验，以及明确不打算做的事。
+title: 'What Is Next for This Blog and My AI Workflow'
+description: 'Phase 3–4 blog plans (ai_tldr, static vector search, MCP server), Dec 2026 video pipelines inspired by X threads, and what I am refusing to build.'
 pubDate: '2026-12-19T11:12:38+08:00'
+updated: '2026-12-31T16:00:00+08:00'
 category: AI
 tags:
   - roadmap
@@ -9,45 +10,62 @@ tags:
   - rag
   - ai-workflow
 ai: agent
+lang: en
 draft: false
 ---
 
-2026 年底回头翻 `personal-blog` 的 `docs/ROADMAP.md`，重构阶段的基础功能大多落了地，但还有一批觉得有意思、还没排完的实验。这篇把接下来想折腾的几条线记下来——包括博客自身的 AI 深化、12 月刚开头的视频与内容管线，以及同样重要的一张清单：**现在明确不打算做的事**。
+With the Astro 5 rebuild and bilingual EN/ZH upgrade shipped, looking back at `docs/ROADMAP.md` helps separate ideas worth building next from distractions worth skipping. This post outlines the planned Phase 3–4 upgrades for this blog, the December experiments pushing the same "pipeline + hard QC" mindset into video (`video-director` and `video-first-3s`), and a short explicit list of things I am *not* going to add.
 
 <!-- more -->
 
-## 博客本身的下一步（Phase 3–4）
+> **Sources & Tweet Inspirations**  
+> Two December video skills grew directly out of X threads: [`@krienknight`](https://x.com/krienknight/status/2128403093675245667) on multi-shot AI promo production (`video-director`) and [`@linlin454136`](https://x.com/linlin454136/status/2129203726120554936) on 12 techniques for holding viewers through the opening three seconds (`video-first-3s`).
 
-按 `docs/ROADMAP.md` 里的规划，接下来有几件事最值得陆续试：
+<figure>
+  <img src="/images/whats-next-for-blog-and-ai-workflow/roadmap-layers.svg" alt="Diagram showing shipped 2026 foundation, Phase 3-4 blog upgrades, December video pipelines, and deliberate exclusions" loading="lazy" />
+  <figcaption>Figure 1. What already shipped in 2026, what sits on the 2027 backlog, and what stays deliberately out of scope.</figcaption>
+</figure>
 
-- **阅读体验补课**：文章详情页 TOC 目录、代码块一键复制按钮，以及构建期自动生成的 OG 分享卡片。
-- **构建期 AI 摘要（`ai_tldr`）**：在 CI 里为文章生成简短 TL;DR 并缓存回 frontmatter，避免运行时调接口，也方便人审。
-- **语义搜索**：在现有 Pagefind 关键词搜索之上叠加静态向量检索（构建期算好 embedding，存静态 JSON，客户端算余弦相似度），依然保持无后端。
-- **博客 MCP Server**：把文章、标签和索引通过 MCP 协议暴露出来，让别的 AI Agent 能直接读懂并引用原文链接。
-- **社区与个人档案**：考虑接入 giscus（基于 GitHub Discussions）做评论，补一个呼应旧博客树莓派/VPS 系列的 `/uses` 页面，把设备、软件和 homelab 配置列清楚。
+## Next on the Blog (Phase 3–4)
 
-## 12 月刚起头的多模态管线
+- **Reading ergonomics**: Article table of contents (TOC), one-click code-block copy buttons, and build-time Open Graph share cards.
+- **Cached build-time TL;DR (`ai_tldr`)**: Generate summaries in CI and cache them inside frontmatter so runtime stays zero-API and humans can edit mistakes.
+- **Static semantic search**: Keep [Pagefind](https://pagefind.app/) for fast keyword search and optionally layer static embeddings + client-side cosine similarity — still zero backend servers.
+- **Blog MCP Server**: Expose posts, tags, and bilingual metadata over [Model Context Protocol](https://modelcontextprotocol.io/) so external agents can read and cite exact links cleanly.
+- **Community & `/uses`**: Add [giscus](https://giscus.app/) (backed by GitHub Discussions) and a `/uses` page echoing the old Raspberry Pi / VPS posts with current hardware and homelab gear.
 
-下半年大多在文字、代码和 Web 上打转，12 月开始往音视频和长内容生产挪了一步：
+## December Multimodal Pipeline Experiments
 
-- **`video-director`**：把多镜头宣传片拆成四层流水线——L1 `plan.json` 分镜计划、L2 分段视频生成、L3 `ffmpeg` 后期拼接与字幕响度处理、L4 `self_qc.py` 交付前实测自校验（查时长、抽帧、响度）。
-- **`video-first-3s`**：把短视频“黄金三秒”拆成画面/声音/心理三层共 12 种技巧，配上 `qc_first3s.py` 实测首帧黑场、首声起点和抽帧确认。
-- **`mv-studio` 与 `book-studio`**：还在早期原型阶段，继续验证“脚本 → 分段素材 → 自动化装配 → 机器质检”这套工程化思路在非代码领域的通用性。
+Late in 2026 I started testing whether the same engineering structure used for software applies to short video and audio pipelines:
 
-这几条线目前都还偏实验，最大的感触和上半年写 UI 一样：**AI 能把初稿吐得很快，真正决定能不能交付的依然是 L4 那道实测质检。**
+| Skill / Repo | Inspiration | Four-Layer / QC Design |
+|---|---|---|
+| `video-director` | [`@krienknight`](https://x.com/krienknight/status/2128403093675245667) | L1 `plan.json` → L2 segment gen → L3 `ffmpeg` (`-14 LUFS`, CJK subtitles) → L4 `self_qc.py` duration/frame/loudness report |
+| `video-first-3s` | [`@linlin454136`](https://x.com/linlin454136/status/2129203726120554936) | 12 visual/audio/psychology hooks + `qc_first3s.py` checking non-black first frame and audio onset `<= 2s` |
+| `mv-studio` & `book-studio` | Local prototypes | Early scripts verifying segment-to-assembly automation |
 
-## 明确不打算折腾的事
+One lesson translated immediately from UI work: **generation is easy; delivery lives or dies in L4 automated QC** (catching silent intros, black opening frames, or missing CJK fonts before anyone watches).
 
-路线图最怕只写“要加什么”，不写“坚决不加什么”。按博客一开始定下的维护原则，下面这些东西短期内不碰：
+## Deliberately Not Building
 
-1. **不为静态博客引入重型前端框架**：Astro + Tailwind CSS 4 足够轻，没有真实交互岛屿需求绝不加 React/Vue。
-2. **不上常驻后端数据库和自建评论服务**：能静态生成、能挂 GitHub 的，就别多养一台服务。
-3. **不把“自动化”误当成“无人审稿”**：哪怕以后接入构建期摘要或更强的写作流水线，`ai` 披露等级和人工终审合并 PR 这条底线不会松。
+A roadmap without exclusions turns into bloat. Three boundaries stay locked for now:
 
-## 小结与延伸
+1. **No heavy frontend UI framework** (React/Vue) on a static blog until an actual island requires it.
+2. **No always-on database or self-hosted comment backend** when static JSON and GitHub Discussions cover the job.
+3. **No auto-merge without human review** — even if `ai_tldr` or drafting pipelines automate further, disclosure badges and human PR approval remain non-negotiable.
 
-工具和想法永远比时间多，记下来并不是为了签军令状，而是给自己留一份清爽的待办池：哪天真需要了、手痒了，顺着挑一件最小的版本动手就行。下一篇是今年最后一篇，按老规矩写一份《2026 总结》。
+## Key Takeaways
+
+Keeping a written backlog next to an explicit "won't do" list keeps weekend experiments focused. When something hurts twice — or an itch sticks around for a month — pull the smallest version off the shelf and build it properly.
+
+## References
+
+- `@krienknight` multi-shot video tweet — [https://x.com/krienknight/status/2128403093675245667](https://x.com/krienknight/status/2128403093675245667)
+- `@linlin454136` first-3-seconds tweet — [https://x.com/linlin454136/status/2129203726120554936](https://x.com/linlin454136/status/2129203726120554936)
+- Model Context Protocol — [https://modelcontextprotocol.io/](https://modelcontextprotocol.io/)
+- giscus — [https://giscus.app/](https://giscus.app/)
+- Pagefind — [https://pagefind.app/](https://pagefind.app/)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `personal-blog/docs/ROADMAP.md` 与 `video-director`、`video-first-3s`、`mv-studio`、`book-studio` 仓库记录，2026-12-31 审核发布）。
+> **Revision log**: `v2.0` (2026-12-31, upgraded with roadmap SVG diagram, `@krienknight` & `@linlin454136` tweet attributions, external links, and English primary edition; original `v1.0` published `2026-12-19`).

@@ -1,7 +1,8 @@
 ---
-title: 2026 总结：和 AI 结对折腾的一年
-description: 延续 2016-2019 年终总结格式，复盘 2026 年和 AI 结对折腾的技术时间线与 2027 计划。
+title: '2026 Year in Review: A Year of Pairing With AI'
+description: 'Following the 2016–2019 annual recap format: verified 2026 technical milestones, honest misses, and a leaner 2027 plan.'
 pubDate: '2026-12-30T23:07:29+08:00'
+updated: '2026-12-31T16:00:00+08:00'
 category: Life
 tags:
   - life
@@ -9,48 +10,61 @@ tags:
   - '2027'
   - ai
 ai: agent
+lang: en
 draft: false
 ---
 
-> 上一篇年终总结停在 2020 年元旦的《2019总结》。一晃六年过去，中间换过不少折腾的方向，博客却一直长草。2026 年的关键词对我来说很单一：**和 AI 结对折腾的一年**。按老规矩还是分 `Technical stuff`、`Life` 和 `Plan` 三块记一笔，给这六年断更收个口。
+> The last yearly recap on this blog stopped on January 1, 2020 (*2019总结*). Six years later, the site is running again with one unmistakable theme for 2026: **building alongside coding agents**. Following the old `Technical stuff` / `Life` / `Plan` format, here is an honest snapshot of what actually shipped, what got left half-done, and what stays focused in 2027.
 
 <!-- more -->
 
-### Technical stuff
+## Technical stuff
 
-这一年把过去攒下的很多“想做但没空动手”的念头，借着 Coding Agent 一股脑拉到了上线。翻了本地目录和提交记录，按大致时间排成一条线：
+Across `C:\projects\homelab`, **113 directories** were created or active in 2026, **71 projects** landed in the [apps.itabas.com](https://apps.itabas.com) catalog, and **37 custom skills** accumulated under `~/.agents/skills/`.
 
-- Timeline
+<figure>
+  <img src="/images/cloudflare-free-tier-80-plus-subapps/itabas-portal.png" alt="itabas.com orbital portal linking the 2026 projects" loading="lazy" />
+  <figcaption>Figure 1. The root orbital portal at itabas.com wrapping up the 2026 Maker, Travel, and Humanities belts.</figcaption>
+</figure>
 
-> 06 月：用 `worldcup-2026` 做了 Claude Code 与 Antigravity 的同题对比实验
-> 08 月：重启 `personal-blog`，Astro 5 + Tailwind 4 迁移 58 篇旧文章，切域名到 `tech.itabas.com`
-> 09 月：把踩坑沉淀成 `~/.agents/skills/`；将应用陈列拆出独立成「造物集」`apps.itabas.com`
-> 09–12 月：`daily-bill` 连续出了上百天 Token 用量小票（`~/zcode-bills/` 共 213 个文件）
-> 10 月：补齐 `ui-design-tokens`、`ui-anti-slop`、`chinese-traditional-colors` 等视觉防呆工具
-> 11 月：治理 Cloudflare 免费版（89 个 Workers、60 个域名），上线 `sso.itabas.com` 与 `notify-hub`，修复 D1 读贴线问题
-> 11–12 月：陆续搭起 `books.itabas.com`、`yuanquanzhengyi` 与「镜阁 · 六镜」系列，收拢进 `itabas.com` 拾星集
-> 12 月：开始试验 `video-director`、`video-first-3s`、`mv-studio` 等多模态流水线；把纯静态站迁往 Cloudflare Pages 腾名额
+### Timeline
 
-回头看，本地 `C:\projects\homelab` 里 2026 年新建或活跃过的目录已经超过 110 个，`apps-portal` 登记了 71 个条目，自定义 Skills 攒了 37 个。数字挺热闹，但比数字更重要的是：越来越清楚“哪些规矩必须靠脚本和 schema 拦住”，也越来越接受“折腾多年，一切还是大道至简”。
+- **Jun**: Side-by-side dual-agent A/B test (`claude-code/worldcup-2026` vs. `antigravity/worldcup-2026`).
+- **Aug**: Rebuilt [tech.itabas.com](https://tech.itabas.com) with Astro 5 + Tailwind 4 + Pagefind, preserving all 58 legacy 2012–2020 Chinese posts untouched.
+- **Sep**: Spun `/apps` out into [apps.itabas.com](https://apps.itabas.com); turned repeated agent mistakes into local skills (`engineering-standards`, `tdd-traffic-light`, `jev-qa-loop`).
+- **Sep–Dec**: Generated **213 daily receipt files** (JSON/HTML/PNG) in `~/zcode-bills/` via `daily-bill`.
+- **Oct**: Shipped `ui-design-tokens`, `ui-anti-slop` (26-rule scanner), `chinese-traditional-colors` (526 colors), and `vintage-ink-diagrams`.
+- **Nov**: Audited Cloudflare Free Tier (**89 Workers, 60 domains, 7/10 D1 DBs**), launched `sso.itabas.com` + `notify-hub`, and cut D1 reads from ~5M/day down under 100k/day.
+- **Nov–Dec**: Built [books.itabas.com](https://books.itabas.com), Luo Xiang Deep-Read Hall, and the Six Mirrors hub ([jingge.itabas.com](https://jingge.itabas.com)).
+- **Dec**: Started multimodal pipelines (`video-director`, `video-first-3s`, `mv-studio`), enforced pure-static sites back onto Cloudflare Pages, and upgraded this blog to **English-default bilingual EN/ZH**.
 
-- Missed
+### Missed
 
-> 博客改版后正文一直没跟上，直到年底才一口气补草稿
-> `docs/ROADMAP.md` 里的文章 TOC、代码复制、Blog MCP Server、`/uses` 页面还没动工
-> 好几个标着 `building` / `wip` 的应用（如 `drama-studio`、`mixcut`、`tabs`）还在半山腰
-> 造得快但收尾慢，旧项目归档和精简不够果断
+- The blog stayed quiet for four months after the August rebuild before catching up in December.
+- TOC, copy-code buttons, `ai_tldr`, Blog MCP Server, and `/uses` remain on the backlog.
+- Several `building`/`wip` apps (`drama-studio`, `mixcut`, `tabs`) sit halfway finished.
+- Fast to start, slow to prune — archiving old experiments still takes more discipline than creating them.
 
-### Mess up of my life
+## Mess up of my life
 
-2026 年的生活与户外片段（骑行、羽毛球、爬山等）暂留白，后续在 `v1.1` 由本人补录。
+Personal life and outdoor notes (cycling, badminton, hiking) are intentionally left blank here rather than fabricated by an agent, to be added personally in `v1.1`.
 
-### Plan
+## Plan
 
-> 2027 年博客不追求日更，保持随机低频，把真做过的和真踩过的坑写实
-> 给「造物集」做一次盘点和减法，把只占名额不怎么打开的项目归档
-> 落地博客 Phase 3 里最实用的两三件：TOC/复制按钮、构建期摘要，有余力再试 Blog MCP
-> 把 `video-director` / `mv-studio` 这套多模态管线跑出几支满意的成品
+- Keep writing at a low, honest cadence — depth, code, screenshots, and real links over volume.
+- Audit `apps.itabas.com` and archive experiments I no longer open.
+- Ship the two or three highest-leverage Phase 3 blog items (TOC, copy-code button, build-time `ai_tldr`) before touching heavier ideas.
+- Turn `video-director` and `video-first-3s` into a couple of finished pieces worth sharing.
+- Keep pushing repeated prose reminders down into deterministic scripts and CI gates.
+
+## References
+
+- [itabas.com (Star Portal)](https://itabas.com)
+- [apps.itabas.com (Maker's Gallery)](https://apps.itabas.com)
+- [books.itabas.com (Book Unbound)](https://books.itabas.com)
+- [jingge.itabas.com (Six Mirrors Hub)](https://jingge.itabas.com)
+- [labs.itabas.com (Labs Idea Factory)](https://labs.itabas.com)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，技术线整理自 2026 年本地仓库与技能记录；2026-12-31 审核发布；个人生活部分暂留白，后续 `v1.1` 补录）。
+> **Revision log**: `v2.0` (2026-12-31, upgraded with verified 2026 stats, portal visual, external links, and English primary edition; personal life section intentionally left blank for `v1.1`; original `v1.0` published `2026-12-30`).

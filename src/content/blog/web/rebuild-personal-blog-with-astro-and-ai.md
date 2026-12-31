@@ -1,7 +1,8 @@
 ---
-title: 停更六年后，用 Astro 5 和 AI 重写个人博客
-description: 停更六年后，把 58 篇 Hexo 文章迁至 Astro 5 与 Tailwind 4，并接入 AI 协作发布规范。
+title: 'Rebuilding My Personal Blog After Six Quiet Years With Astro 5 and AI'
+description: 'Migrating 58 legacy Hexo posts (2012–2020) into Astro 5, Tailwind CSS 4, Pagefind, and a transparent human-agent publishing pipeline.'
 pubDate: '2026-08-31T22:41:17+08:00'
+updated: '2026-12-31T16:00:00+08:00'
 category: Web
 tags:
   - astro
@@ -9,60 +10,111 @@ tags:
   - blog
   - ai-workflow
 ai: agent
+lang: en
 draft: false
 ---
 
-这篇记录 2026 年 8 月底重构个人博客的选型、迁移和 AI 协作规范。旧站基于 Hexo，最后一次更新停在 2020 年元旦的《2019总结》。六年后重启写作，我不打算再从头折腾主题和依赖，而是用 Astro 5 + Tailwind CSS 4 重建骨架，把 58 篇历史文章原封不动迁过来，同时把 AI 协作写进站点规则里。
+My old blog stopped on January 1, 2020 — a yearly recap titled *2019总结* running on Hexo with the *even* theme. Six years later, restarting on top of frozen plugins and an aging deploy split (private Bitbucket source, local `hexo deploy` to `gh-pages`) made less sense than rebuilding the skeleton cleanly. This post documents the Astro 5 + Tailwind CSS 4 architecture, how all 58 legacy Chinese posts were migrated untouched, how old URLs stay alive, and how the site itself encodes a public human-agent publishing workflow.
 
 <!-- more -->
 
-## 为什么离开 Hexo，选了 Astro 5
+> **Repository & Live Site**  
+> Source: [github.com/itabas016/personal-blog](https://github.com/itabas016/personal-blog) · Live: [tech.itabas.com](https://tech.itabas.com) · AI policy: [/ai](/ai).  
+> **v2.0 note**: In late December 2026 the site was upgraded further to English-default bilingual routing (`/` EN, `/zh/` ZH) while keeping the 58 historical Chinese posts untranslated.
 
-旧站跑在 Hexo + even 主题上，源码放私有仓库，本地 `hexo deploy` 推 `gh-pages`。这套流程当年够用，但搁置几年后再碰，问题很集中：依赖老化、主题改动牵一发动全身、Markdown frontmatter 缺少强校验。
+## Why Astro 5 Instead of Upgrading Hexo
 
-重新选型时，我只看三个条件：**内容站优先、默认少 JS、能在构建期拦住错误**。最后选了 Astro 5（`^5.12.0`），配套清单刻意压得很薄：
+For a pure content site, I wanted three things: **fast static output, zero framework JS on reading pages, and hard build-time validation**. Next.js brings SSR/RSC complexity a blog does not need; SPA frameworks hurt SEO and initial paint; upgrading Hexo mostly trades one plugin mudball for another.
 
-| 依赖 | 用途 |
+The dependency list stays deliberately tiny:
+
+| Package | Role |
 |---|---|
-| `astro` | 内容集合（Content Collections）、内置 Shiki 双主题高亮 |
-| `tailwindcss` + `@tailwindcss/vite` | Tailwind CSS 4 原生 Vite 集成 |
-| `pagefind` | 构建后生成静态索引，全站搜索无后端 |
-| `@astrojs/rss` / `@astrojs/sitemap` | 订阅源与站点地图 |
-| `@fontsource-variable/inter` / `jetbrains-mono` | 可变字体自托管 |
+| `astro` (`^5.12.0`) | Content Collections, Zod schema validation, built-in Shiki dual themes |
+| `tailwindcss` + `@tailwindcss/vite` (`^4.1.11`) | Native Vite integration with zero PostCSS config |
+| `pagefind` (`^1.3.0`) | Static post-build search index (runs in browser, no backend) |
+| `@astrojs/rss` / `@astrojs/sitemap` | Syndication feeds and sitemap generation |
+| `@fontsource-variable/inter` / `jetbrains-mono` | Self-hosted variable fonts |
 
-不引入 React/Vue 之类前端框架，文章页保持零客户端 JS；只有搜索页按需加载 Pagefind。源码和构建产物收敛到同一个仓库，push 到 `main` 后由 GitHub Actions 自动执行 `npm ci` 和 `npm run build` 并部署到 GitHub Pages。
+Article pages ship **zero client framework JS**; only `/search` loads Pagefind assets. Source and build live together in one repo, and GitHub Actions (`npm ci && npm run build`) deploys `dist/` straight to GitHub Pages on every push to `main`.
 
-## 迁移 58 篇旧文章与兼容处理
+<figure>
+  <img src="/images/rebuild-personal-blog-with-astro-and-ai/blog-home.png" alt="ITABAS blog homepage built with Astro 5 and Tailwind CSS 4" loading="lazy" />
+  <figcaption>Figure 1. Homepage at tech.itabas.com featuring the dark-first design tokens and terminal workflow card.</figcaption>
+</figure>
 
-旧站 58 篇文章横跨 2012-03-27 到 2020-01-01，以 Oracle、SQL Server、树莓派、VPS 和运维笔记为主。迁移靠 `scripts/migrate-hexo.mjs` 一次性跑完，重点不是“翻新内容”，而是**保持原貌**：
+## Migrating 58 Legacy Posts Without Rewriting History
 
-1. **原文零改写**：所有存量文章统一标记 `ai: "human"`，不做 AI 润色或改写。
-2. **资源路径归一化**：把历史文章里的相对图片前缀统一整理到站点根路径（`/ref/...`、`/screenshots/...`），并规范代码块语言标签为小写。
-3. **链接兼容**：旧 permalink 形如 `/2016/10/14/xxx/`，在 404 页捕获后跳转 `/blog/xxx/`；保留 `/atom.xml` 别名路由指向与 `/rss.xml` 对应的订阅源。
-4. **域名切换**：自定义域名由 `io.itabas.com` 切到 `tech.itabas.com`，老域名通过 Cloudflare Redirect Rule 做 301。
+The original 58 posts span `2012-03-27` to `2020-01-01` — mostly Oracle, SQL Server, Raspberry Pi, VPS, and ops notes. A one-shot idempotent script (`scripts/migrate-hexo.mjs`) handled migration with one strict rule: **preserve the human-written body verbatim** (`ai: "human"`).
 
-## 把 AI 协作写成公开规范
+Its excerpt extractor pulls the first clean paragraph before `<!-- more -->`, stripping Markdown fences and HTML tags so index cards stay readable without hand-editing 58 frontmatters:
 
-如果只是让 AI 帮忙写文章而不立规矩，博客很快会充斥模板腔和编造数据。所以这次重构顺手搭了四层机制，并公开在 `/ai` 页面：
-
-- **L1 内容层**：`src/content.config.ts` 用 Zod 强制校验 `title / description / pubDate / category / tags / ai / draft`，缺字段直接构建失败；`ai` 区分 `human`、`co-authored`、`agent`，全站渲染徽章。
-- **L2 页面层**：根目录放置 `AGENTS.md`，完整规则放在 `docs/AI-EDITORIAL.md`，明确禁止编造版本号、链接与基准数据，命令块必须实测。
-- **L3 协议层**：提供 `/llms.txt` 导览，在 `robots.txt` 对主流爬虫友好开放。
-- **L4 流程层**：人出题、Agent 走分支起草、`npm run build` 校验、人工终审合并 PR 后 CI 自动上线。
-
-日常新建文章只需要跑一行脚手架：
-
-```bash
-npm run new-post -- "标题" --tags a,b --category Tools --ai agent
-npm run build
+```js
+function extractExcerpt(content) {
+  const beforeMore = content.split("<!-- more -->")[0] ?? "";
+  for (const src of [beforeMore, content]) {
+    const text = src
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/<img[^>]*>/g, " ")
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text) return text.slice(0, 160);
+  }
+  return "";
+}
 ```
 
-`npm run build` 同时执行 `astro build` 和 `pagefind --site dist`，schema 校验和静态索引一次过关。
+### Keeping Old Links Alive
 
-## 小结与延伸
+Legacy Hexo URLs looked like `/2016/10/14/oracle-kt-asm/`. Rather than maintaining a giant static redirect map, `src/pages/404.astro` intercepts the pattern and bounces straight to `/blog/<slug>/`:
 
-这次重构没有花精力做复杂评论系统或花哨动效，而是先把“内容即代码、历史可兼容、AI 有披露”的地基打稳。后续的目录（TOC）、代码块复制、文章级草稿/版本管理以及构建期摘要，都可以顺着 `docs/ROADMAP.md` 一点点往上加。博客重新开张，比功能齐全更要紧的是能持续写下去。
+```js
+(function () {
+  var m = location.pathname.match(/^\/(\d{4})\/(\d{2})\/(\d{2})\/(.+?)\/?$/);
+  if (m) {
+    location.replace("/blog/" + m[4] + "/");
+    return;
+  }
+  if (location.pathname.indexOf("/archives") === 0) {
+    location.replace("/archive/");
+  }
+})();
+```
+
+I also kept `/atom.xml` aliasing `rss.xml.js`, normalized relative image prefixes to root paths (`/ref/...`, `/screenshots/...`), and moved the custom domain from `io.itabas.com` to `tech.itabas.com` via Cloudflare Redirect Rules.
+
+## Four Layers of Public AI Infrastructure
+
+If coding agents help draft new essays, hiding it feels dishonest and leaving it unregulated invites slop. The `/ai` page documents four explicit layers:
+
+<figure>
+  <img src="/images/rebuild-personal-blog-with-astro-and-ai/blog-ai-manifesto.png" alt="ITABAS /ai manifesto page detailing L1 to L4 layers" loading="lazy" />
+  <figcaption>Figure 2. The public /ai manifesto covering disclosure badges, AGENTS.md rules, /llms.txt, and the PR publishing loop.</figcaption>
+</figure>
+
+- **L1 Content**: Zod-enforced `ai` enum (`human` / `co-authored` / `agent`) rendered as badges site-wide.
+- **L2 Process**: Open rules in `AGENTS.md` and `docs/AI-EDITORIAL.md` — no fabricated versions, links, or benchmarks.
+- **L3 Protocol**: Machine-readable `/llms.txt`, crawler-friendly `robots.txt`, and RSS feeds.
+- **L4 Pipeline**: Human picks topic → agent drafts on a PR branch → `npm run build` gates schema & search → human reviews and merges.
+
+## Trade-offs & Rough Edges
+
+Moving from static-only Chinese to EN-default bilingual (`v2.0` in December) introduced extra route wrappers (`src/views/*` + `src/pages/zh/*`) and dual Pagefind indexes. One minor annoyance remains: legacy Oracle posts still contain uppercase `SQL` code fences that trigger Shiki fallback warnings to `plaintext`, and `@astrojs/check` is not yet installed in `package.json` so CI relies on `astro build` rather than full type checking.
+
+## Key Takeaways
+
+Restarting a dormant blog is mostly about lowering maintenance friction while raising trust. Astro 5 + Pagefind + Zod + GitHub Pages gave me a fast static base with zero servers to babysit — and made it easy to layer bilingual reading and strict AI disclosure on top later.
+
+## References
+
+- Astro Content Collections — [https://docs.astro.build/en/guides/content-collections/](https://docs.astro.build/en/guides/content-collections/)
+- Pagefind Static Search — [https://pagefind.app/](https://pagefind.app/)
+- Tailwind CSS v4 — [https://tailwindcss.com/](https://tailwindcss.com/)
+- Blog repository — [https://github.com/itabas016/personal-blog](https://github.com/itabas016/personal-blog)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 2026-08 阶段 `personal-blog` 仓库记录，2026-12-31 审核发布）。
+> **Revision log**: `v2.0` (2026-12-31, upgraded with real `migrate-hexo.mjs` & `404.astro` snippets, live screenshots, bilingual rollout note, and English primary edition; original `v1.0` published `2026-08-31`).

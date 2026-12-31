@@ -1,8 +1,14 @@
 ---
+import { UI, localizePath, type Locale } from "../i18n/ui";
+
 interface Props {
   postCount: number;
+  zhArchiveCount?: number;
+  lang?: Locale;
 }
-const { postCount } = Astro.props;
+
+const { postCount, zhArchiveCount = 0, lang = "en" } = Astro.props;
+const t = UI[lang].hero;
 ---
 
 <section class="relative overflow-hidden">
@@ -11,29 +17,37 @@ const { postCount } = Astro.props;
 
   <div class="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr]">
     <div class="animate-rise">
-      <p class="font-mono text-xs tracking-widest text-faint uppercase">Est. 2016 · Rebuilt for the AI era</p>
+      <p class="font-mono text-xs tracking-widest text-faint uppercase">{t.kicker}</p>
       <h1 class="mt-4 text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-        写代码，也写文字。
-        <span class="text-gradient">与 AI 同行。</span>
+        {t.titleLine1}
+        <span class="text-gradient">{t.titleAccent}</span>
       </h1>
       <p class="mt-5 max-w-xl leading-relaxed text-muted">
-        这里是 Roger（itabas016）的个人博客：数据库、Linux、homelab 与
-        vibe coding 的长期笔记。2026 年起，内容由 Claude Code
-        Agent 协作生产、人工终审，<a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/ai">人机分工全部公开</a>。
+        {t.descPrefix}<a class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href={localizePath("/ai", lang)}>{t.descLink}</a>.
       </p>
       <div class="mt-7 flex flex-wrap items-center gap-3">
-        <a href="/blog" class="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition-all hover:bg-violet-500 hover:shadow-accent/40">阅读博客</a>
+        <a href={localizePath("/blog", lang)} class="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition-all hover:bg-violet-500 hover:shadow-accent/40">{t.ctaBlog}</a>
         <a
           href="https://apps.itabas.com"
           target="_blank"
           rel="noopener"
           class="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent/40 hover:text-default"
         >
-          造物集 ↗
+          {t.ctaApps}
         </a>
       </div>
       <p class="mt-7 font-mono text-xs text-faint">
-        {postCount} posts · powered by Astro + Claude Code
+        {postCount} {t.metaSuffix}
+        {
+          lang === "en" && zhArchiveCount > 0 && (
+            <>
+              {" · "}
+              <a class="underline decoration-line underline-offset-4 hover:text-accent" href="/zh/blog/">
+                {t.zhArchiveLink(zhArchiveCount)}
+              </a>
+            </>
+          )
+        }
       </p>
     </div>
 
@@ -43,15 +57,15 @@ const { postCount } = Astro.props;
           <span class="size-3 rounded-full bg-rose-400/80"></span>
           <span class="size-3 rounded-full bg-amber-400/80"></span>
           <span class="size-3 rounded-full bg-emerald-400/80"></span>
-          <span class="ml-3 font-mono text-xs text-faint">claude — personal-blog</span>
+          <span class="ml-3 font-mono text-xs text-faint">agent — personal-blog</span>
         </div>
-        <div class="space-y-2 p-5 font-mono text-[13px] leading-relaxed" aria-label="示意：Agent 协作写作流程">
-          <p class="text-faint"><span class="text-accent">$</span> claude</p>
-          <p><span class="text-accent-2">&gt;</span> <span class="text-muted">基于今天的重构经历，写一篇博客</span></p>
-          <p class="text-emerald-400">✓ frontmatter 契约校验通过</p>
-          <p class="text-emerald-400">✓ npm run build 通过 · 62 pages</p>
-          <p class="text-emerald-400">✓ ai: <span class="text-accent">"co-authored"</span> 已披露</p>
-          <p class="text-muted">→ 已提交 PR，等待 Roger 终审<span class="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-blink bg-accent"></span></p>
+        <div class="space-y-2 p-5 font-mono text-[13px] leading-relaxed" aria-label={t.terminalLabel}>
+          <p class="text-faint"><span class="text-accent">$</span> agent</p>
+          <p><span class="text-accent-2">&gt;</span> <span class="text-muted">{t.terminalPrompt}</span></p>
+          <p class="text-emerald-400">{t.terminalCheck1}</p>
+          <p class="text-emerald-400">{t.terminalCheck2}</p>
+          <p class="text-emerald-400">{t.terminalCheck3Prefix}<span class="text-accent">{t.terminalCheck3Val}</span>{t.terminalCheck3Suffix}</p>
+          <p class="text-muted">{t.terminalEnd}<span class="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-blink bg-accent"></span></p>
         </div>
       </div>
     </div>
