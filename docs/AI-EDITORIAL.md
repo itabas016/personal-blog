@@ -46,6 +46,15 @@
 
 紧急模式（人直接授权、单 commit 直推 main）仅限 typo 级修订。
 
+### 4.1 文章版本管理与草稿规范
+
+- **分支与原子提交**：一文一分支或按系列建分支（`post/<slug>`），不直推 `main`。新文使用 `post(<slug>): <标题>`，实质修订使用 `docs(<slug>): <修订说明>`。
+- **草稿先行**：新稿默认用 `npm run new-post -- "标题" --slug <slug> --date <YYYY-MM-DD> --draft` 创建（`draft: true`）。本地 `npm run dev` 可预览草稿与 `Draft` 徽章；生产构建会同时过滤 `draft: true` 和未来日期（`pubDate > now`）。终审通过后改为 `draft: false` 再合并 PR。
+- **修订留痕**：实质改稿时更新 frontmatter 的 `updated` 字段，并在文末版本记录追加一行（如 `v1.1` + 日期 + 改动说明）。
+- **里程碑标签**：系列阶段完成时打 Git Tag（如 `content/2026-ai-series-v1`），并同步推送至双远端（`origin` Gitea + `github` GitHub）。
+- **回溯日期披露**：若 `pubDate` 回填至更早的项目里程碑日期，须在文末版本记录注明实际起草日期与素材来源。
+- **发布时段约定**：`pubDate` 统一采用上海时区（`+08:00`）随机时分秒，仅落在非工作时间且非睡眠时段（工作日下班后 19:30–23:45，或周末/节假日 09:30–23:30）。
+
 ## 5. 存量内容说明
 
 - `src/content/blog/` 中 2016–2020 的 58 篇文章为**纯人写**（`ai: human`），迁移自 Hexo 仓库，内容保持原貌（仅 frontmatter 结构化、资源路径归一化），不做 AI 重写。个别确需勘误的按正常 PR 流程走，且保留 `human`。
