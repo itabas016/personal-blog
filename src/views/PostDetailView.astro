@@ -1,0 +1,137 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+import AIBadge from "../components/AIBadge.astro";
+import { UI, localizePath, type Locale } from "../i18n/ui";
+import { getCanonicalSlug, getPostHref, type Post } from "../utils/posts";
+
+interface Props {
+  post: Post;
+  viewLang: Locale;
+  prev?: Post;
+  next?: Post;
+  enPost?: Post;
+  zhPost?: Post;
+}
+
+const { post, viewLang, prev, next, enPost, zhPost } = Astro.props;
+const t = UI[viewLang].post;
+const { title, description, category, tags, ai, lang: postLang } = post.data;
+const slug = getCanonicalSlug(post);
+const { Content } = await render(post);
+
+const isFallbackZh = viewLang === "en" && postLang === "zh";
+const isLegacy = post.data.pubDate.getUTCFullYear() <= 2020;
+
+const enHref = enPost ? `/blog/${slug}/` : undefined;
+const zhHref = zhPost ? `/zh/blog/${slug}/` : undefined;
+const altLangHref = viewLang === "en" ? (zhPost ? `/zh/blog/${slug}/` : null) : (enPost ? `/blog/${slug}/` : null);
+const aiDisclosure = ai === "agent" ? t.aiAgent : t.aiCoAuthored;
+---
+
+<BaseLayout
+  title={title}
+  description={description || category}
+  lang={viewLang}
+  altLangHref={altLangHref}
+  enHref={enHref}
+  zhHref={zhHref}
+>
+  <article class="py-10 sm:py-14">
+    <header class="mx-auto max-w-3xl">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-faint">
+        <span class="rounded-full bg-elevated px-2.5 py-1 font-medium text-muted">{category}</span>
+        <FormattedDate date={post.data.pubDate} lang={viewLang} />
+        {
+          post.data.updated && (
+            <span>
+              {t.updated} <FormattedDate date={post.data.updated} lang={viewLang} />
+            </span>
+          )
+        }
+        <AIBadge level={ai} lang={viewLang} />
+        {
+          post.data.draft && (
+            <span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">Draft</span>
+          )
+        }
+      </div>
+
+      {
+        isFallbackZh && (
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-xs text-muted">
+            <span>{isLegacy ? t.zhLegacyBanner : t.zhPendingBanner}</span>
+            {zhPost && (
+              <a class="font-medium text-accent hover:underline" href={`/zh/blog/${slug}/`}>
+                {t.openZhVersion}
+              </a>
+            )}
+          </div>
+        )
+      }
+
+      {
+        !isFallbackZh && altLangHref && (
+          <div class="mt-4">
+            <a class="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted transition-colors hover:border-accent/40 hover:text-accent" href={altLangHref}>
+              {viewLang === "en" ? t.readZhVersion : t.readEnVersion}
+            </a>
+          </div>
+        )
+      }
+
+      <h1 class="mt-4 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{title}</h1>
+      {description && <p class="mt-4 leading-relaxed text-muted">{description}</p>}
+      {
+        tags.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <a
+                class="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent/40 hover:text-default"
+                href={localizePath(`/tags/${encodeURIComponent(tag)}/`, postLang)}
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="prose mx-auto mt-10 max-w-3xl" lang={postLang === "zh" ? "zh-CN" : "en"}>
+      <Content />
+    </div>
+
+    {
+      ai !== "human" && (
+        <aside class="mx-auto mt-14 max-w-3xl rounded-2xl border border-accent/25 bg-accent/5 p-5 text-sm">
+          <p class="font-medium text-accent">{t.aiTitle}</p>
+          <p class="mt-1.5 leading-relaxed text-muted">{aiDisclosure}</p>
+          <p class="mt-2 text-xs text-faint">
+            {t.aiFootnotePrefix}<a class="text-accent hover:underline" href={localizePath("/ai", viewLang)}>{localizePath("/ai", viewLang)}</a>{t.aiFootnoteSuffix}
+          </p>
+        </aside>
+      )
+    }
+
+    <nav class="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-2" aria-label="Post navigation">
+      {
+        next && (
+          <a class="group rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-accent/40" href={getPostHref(next, viewLang)}>
+            <p class="text-xs text-faint">{t.prev}</p>
+            <p class="mt-1.5 text-sm font-medium transition-colors group-hover:text-accent">{next.data.title}</p>
+          </a>
+        )
+      }
+      {
+        prev && (
+          <a class="group rounded-2xl border border-line bg-surface p-4 text-right transition-colors hover:border-accent/40 sm:col-start-2" href={getPostHref(prev, viewLang)}>
+            <p class="text-xs text-faint">{t.next}</p>
+            <p class="mt-1.5 text-sm font-medium transition-colors group-hover:text-accent">{prev.data.title}</p>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

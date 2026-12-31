@@ -9,6 +9,7 @@ tags:
   - agent
   - workflow
 ai: agent
+lang: zh
 draft: false
 ---
 

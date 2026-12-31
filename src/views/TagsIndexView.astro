@@ -1,0 +1,36 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { UI, localizePath, type Locale } from "../i18n/ui";
+import { published, postsByLang, getAllTags } from "../utils/posts";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].tags;
+const posts = postsByLang(published(await getCollection("blog")), lang);
+const tags = getAllTags(posts);
+const max = Math.max(...tags.map((item) => item.count), 1);
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} enHref="/tags/" zhHref="/zh/tags/">
+  <div class="py-10 sm:py-14">
+    <h1 class="text-3xl font-bold tracking-tight">{t.title}</h1>
+    <p class="mt-2 text-muted">{t.subtitle(tags.length)}</p>
+    <div class="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-3">
+      {
+        tags.map(({ tag, count }) => (
+          <a
+            href={localizePath(`/tags/${encodeURIComponent(tag)}/`, lang)}
+            class="text-muted transition-colors hover:text-accent"
+            style={`font-size: ${0.9 + (count / max) * 0.9}rem`}
+          >
+            #{tag} <span class="text-sm text-faint">{count}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

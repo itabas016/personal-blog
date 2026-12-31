@@ -9,13 +9,13 @@ const blog = defineCollection({
   loader: glob({
     pattern: "**/*.md",
     base: "./src/content/blog",
-    // URL slug 只取文件名（/blog/<slug>/），与旧 permalink 的 :title 一一对应
-    generateId: ({ entry }) =>
-      entry
-        .replace(/\\/g, "/")
-        .split("/")
-        .pop()!
-        .replace(/\.md$/, ""),
+    // EN 与旧文保留 <slug>；配对中文稿 (.zh.md) 加 zh/ 前缀避免 id 冲突
+    generateId: ({ entry }) => {
+      const file = entry.replace(/\\/g, "/").split("/").pop()!;
+      const isZh = file.endsWith(".zh.md");
+      const slug = file.replace(/\.zh\.md$/, "").replace(/\.md$/, "");
+      return isZh ? `zh/${slug}` : slug;
+    },
   }),
   schema: z.object({
     title: z.string(),
@@ -25,6 +25,7 @@ const blog = defineCollection({
     category: z.string(),
     tags: z.array(z.string()).default([]),
     ai: z.enum(["human", "co-authored", "agent"]).default("human"),
+    lang: z.enum(["en", "zh"]).default("zh"),
     draft: z.boolean().default(false),
   }),
 });

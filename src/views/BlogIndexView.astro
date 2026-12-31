@@ -1,0 +1,64 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import { UI, localizePath, type Locale } from "../i18n/ui";
+import { published, postsByLang, sortedPosts, groupByYear, buildTranslationMap, getCanonicalSlug } from "../utils/posts";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].blog;
+const allPublished = published(await getCollection("blog"));
+const langPosts = sortedPosts(postsByLang(allPublished, lang));
+const years = groupByYear(langPosts);
+
+const pairMap = buildTranslationMap(allPublished);
+const zhOnlyPosts =
+  lang === "en"
+    ? sortedPosts(allPublished.filter((p) => p.data.lang === "zh" && !pairMap.get(getCanonicalSlug(p))?.en))
+    : [];
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} enHref="/blog/" zhHref="/zh/blog/">
+  <div class="py-10 sm:py-14">
+    <h1 class="text-3xl font-bold tracking-tight">{t.title}</h1>
+    <p class="mt-2 text-muted">
+      {t.subtitle(langPosts.length)}
+      <a href={localizePath("/tags", lang)} class="text-accent hover:underline">{t.byTag}</a>
+    </p>
+
+    {
+      years.map(({ year, posts: list }) => (
+        <section class="mt-12">
+          <h2 class="flex items-baseline gap-3 font-mono text-lg font-bold text-faint">
+            {year}
+            <span class="h-px flex-1 bg-line"></span>
+          </h2>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {list.map((post) => <PostCard post={post} lang={lang} />)}
+          </div>
+        </section>
+      ))
+    }
+
+    {
+      lang === "en" && zhOnlyPosts.length > 0 && (
+        <details class="mt-14 rounded-2xl border border-line bg-surface/60 p-5">
+          <summary class="cursor-pointer font-mono text-sm font-medium text-muted hover:text-default">
+            {t.legacySummary(zhOnlyPosts.length)}
+          </summary>
+          <p class="mt-3 text-sm text-faint">
+            {t.legacyNote}
+            <a class="text-accent hover:underline" href="/zh/blog/">{t.legacyNoteLink}</a>.
+          </p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {zhOnlyPosts.map((post) => <PostCard post={post} lang="en" showLangBadge={true} />)}
+          </div>
+        </details>
+      )
+    }
+  </div>
+</BaseLayout>

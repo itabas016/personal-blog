@@ -9,6 +9,7 @@ tags:
   - humanities
   - ai
 ai: agent
+lang: zh
 draft: false
 ---
 

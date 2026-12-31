@@ -1,3 +1,5 @@
+import { UI, localizePath, type Locale } from "../i18n/ui";
+
 export const SITE = {
   /** 部署域名（GitHub Pages 自定义域，见 public/CNAME） */
   url: "https://tech.itabas.com",
@@ -6,7 +8,7 @@ export const SITE = {
   title: "ITABAS",
   tagline: "Notes & apps in the AI era",
   description:
-    "Roger Cui (itabas016) 的个人博客：数据库、Linux、homelab 与 vibe coding。自 2016 年写作，2026 年以 Astro 重建，内容生产采用人机协作流水线。",
+    "Roger Cui (itabas016): engineering notes on databases, Linux, homelabs, and building with AI. Default English with paired Chinese editions.",
   author: { name: "Roger Cui", handle: "itabas016" },
   nav: [
     { href: "/blog", label: "Blog" },
@@ -31,3 +33,15 @@ export const SITE = {
     ],
   },
 } as const;
+
+export function getNav(lang: Locale) {
+  const t = UI[lang].nav;
+  return [
+    { href: localizePath("/blog", lang), label: t.blog, external: false },
+    { href: localizePath("/tags", lang), label: t.tags, external: false },
+    { href: "https://apps.itabas.com", label: t.apps, external: true },
+    { href: localizePath("/ai", lang), label: t.ai, external: false },
+    { href: localizePath("/archive", lang), label: t.archive, external: false },
+    { href: localizePath("/about", lang), label: t.about, external: false },
+  ];
+}

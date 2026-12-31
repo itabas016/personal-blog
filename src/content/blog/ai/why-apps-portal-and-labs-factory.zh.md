@@ -9,6 +9,7 @@ tags:
   - labs
   - product
 ai: agent
+lang: zh
 draft: false
 ---
 

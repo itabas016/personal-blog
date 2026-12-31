@@ -1,0 +1,77 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+import AIBadge from "../components/AIBadge.astro";
+import { UI, type Locale } from "../i18n/ui";
+import { published, postsByLang, groupByYear, getPostHref, buildTranslationMap, getCanonicalSlug, sortedPosts } from "../utils/posts";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].archive;
+const allPublished = published(await getCollection("blog"));
+const langPosts = postsByLang(allPublished, lang);
+const years = groupByYear(langPosts);
+
+const pairMap = buildTranslationMap(allPublished);
+const zhOnlyPosts =
+  lang === "en"
+    ? sortedPosts(allPublished.filter((p) => p.data.lang === "zh" && !pairMap.get(getCanonicalSlug(p))?.en))
+    : [];
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} enHref="/archive/" zhHref="/zh/archive/">
+  <div class="py-10 sm:py-14">
+    <h1 class="text-3xl font-bold tracking-tight">{t.title}</h1>
+    <p class="mt-2 text-muted">{t.subtitle(langPosts.length)}</p>
+
+    {
+      years.map(({ year, posts: list }) => (
+        <section class="mt-10">
+          <h2 class="font-mono text-xl font-bold text-gradient">{year}</h2>
+          <ul class="mt-4 space-y-3 border-l border-line pl-6">
+            {list.map((post) => (
+              <li class="relative">
+                <span class="absolute top-1/2 -left-[1.625rem] size-2 -translate-y-1/2 rounded-full bg-line transition-colors hover:bg-accent" aria-hidden="true"></span>
+                <div class="flex flex-wrap items-baseline gap-x-3">
+                  <a class="font-medium transition-colors hover:text-accent" href={getPostHref(post, lang)}>
+                    {post.data.title}
+                  </a>
+                  <span class="text-xs text-faint">{post.data.category}</span>
+                  <AIBadge level={post.data.ai} lang={lang} />
+                </div>
+                <FormattedDate date={post.data.pubDate} lang={lang} class="text-xs" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    {
+      lang === "en" && zhOnlyPosts.length > 0 && (
+        <section class="mt-14 border-t border-line/60 pt-10">
+          <h2 class="text-xl font-semibold tracking-tight">{t.legacyTitle(zhOnlyPosts.length)}</h2>
+          <p class="mt-1 text-sm text-faint">{t.legacyHint}</p>
+          <ul class="mt-5 space-y-2.5 border-l border-line pl-6">
+            {zhOnlyPosts.map((post) => (
+              <li class="relative">
+                <span class="absolute top-1/2 -left-[1.625rem] size-2 -translate-y-1/2 rounded-full bg-line" aria-hidden="true"></span>
+                <div class="flex flex-wrap items-baseline gap-x-2.5">
+                  <a class="text-sm font-medium text-muted transition-colors hover:text-accent" href={getPostHref(post, "en")}>
+                    {post.data.title}
+                  </a>
+                  <span class="rounded border border-line px-1 font-mono text-[10px] text-faint">ZH</span>
+                  <FormattedDate date={post.data.pubDate} lang="en" class="text-xs" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

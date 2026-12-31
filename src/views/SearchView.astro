@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { UI, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = "en" } = Astro.props;
+const t = UI[lang].search;
+const translationsJson = JSON.stringify(t.pagefind);
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} enHref="/search/" zhHref="/zh/search/">
+  <div class="py-10 sm:py-14">
+    <h1 class="text-3xl font-bold tracking-tight">{t.title}</h1>
+    <p class="mt-2 text-sm text-muted">{t.subtitle}</p>
+    <div id="search" class="mt-8"></div>
+  </div>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline define:vars={{ translationsJson, devFallback: t.devFallback }}>
+  window.addEventListener("DOMContentLoaded", function () {
+    var el = document.getElementById("search");
+    if (window.PagefindUI) {
+      new window.PagefindUI({
+        element: "#search",
+        showSubResults: true,
+        showImages: false,
+        translations: JSON.parse(translationsJson),
+      });
+    } else {
+      el.textContent = devFallback;
+      el.className = "mt-8 rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted";
+    }
+  });
+</script>
