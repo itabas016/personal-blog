@@ -1,7 +1,8 @@
 ---
 title: 关于博客与 AI 工作流，接下来还想折腾什么
-description: 梳理博客 ROADMAP Phase 3-4 的 AI 演进计划、多模态管线实验，以及明确不打算做的事。
+description: 梳理博客 Phase 3-4 演进计划、两条推文启发的视频管线，以及明确不做的事。
 pubDate: '2026-12-19T11:12:38+08:00'
+updated: '2026-12-31T16:00:00+08:00'
 category: AI
 tags:
   - roadmap
@@ -13,42 +14,58 @@ lang: zh
 draft: false
 ---
 
-2026 年底回头翻 `personal-blog` 的 `docs/ROADMAP.md`，重构阶段的基础功能大多落了地，但还有一批觉得有意思、还没排完的实验。这篇把接下来想折腾的几条线记下来——包括博客自身的 AI 深化、12 月刚开头的视频与内容管线，以及同样重要的一张清单：**现在明确不打算做的事**。
+Astro 5 重构和默认英文双语改造陆续落地后，回头翻 `docs/ROADMAP.md`，正好把“下一步真想折腾的”和“明确先不碰的”分一分。这篇梳理博客 Phase 3–4 的升级清单、12 月受两条推文启发开始试验的音视频管线（`video-director` 与 `video-first-3s`），以及三条暂时守住的不折腾红线。
 
 <!-- more -->
 
+> **推文灵感与出处**  
+> 12 月两个视频管线技能都直接受 X 推文启发：[`@krienknight`](https://x.com/krienknight/status/2128403093675245667) 的多镜头宣传片直出思路（`video-director`），以及 [`@linlin454136`](https://x.com/linlin454136/status/2129203726120554936) 整理的「开头三秒留住观众的 12 种剪法」（`video-first-3s`）。
+
+<figure>
+  <img src="/images/whats-next-for-blog-and-ai-workflow/roadmap-layers.svg" alt="博客 2026 已完成底座、2027 Phase 3-4 计划与 12 月视频管线示意图" loading="lazy" />
+  <figcaption>图 1. 已落地的 2026 底座、2027 计划项、12 月视频实验，以及明确排除在外的清单。</figcaption>
+</figure>
+
 ## 博客本身的下一步（Phase 3–4）
 
-按 `docs/ROADMAP.md` 里的规划，接下来有几件事最值得陆续试：
+- **阅读体验补课**：文章 TOC 目录、代码块一键复制按钮、构建期自动生成 OG 分享卡片。
+- **构建期 AI 摘要（`ai_tldr`）**：在 CI 中生成摘要并缓存回 frontmatter，运行时零 API 调用，也方便人工校改。
+- **静态语义搜索**：保留 [Pagefind](https://pagefind.app/) 做关键词检索，在其上叠加静态向量索引 + 客户端余弦相似度，依然无后端。
+- **博客 MCP Server**：基于 [Model Context Protocol](https://modelcontextprotocol.io/) 把文章、标签和双语索引暴露给任意 Agent，方便精确引用原文。
+- **互动与 `/uses`**：考虑接入 [giscus](https://giscus.app/)（GitHub Discussions），再补一页呼应旧博客树莓派/VPS 系列的 `/uses` 设备与 homelab 清单。
 
-- **阅读体验补课**：文章详情页 TOC 目录、代码块一键复制按钮，以及构建期自动生成的 OG 分享卡片。
-- **构建期 AI 摘要（`ai_tldr`）**：在 CI 里为文章生成简短 TL;DR 并缓存回 frontmatter，避免运行时调接口，也方便人审。
-- **语义搜索**：在现有 Pagefind 关键词搜索之上叠加静态向量检索（构建期算好 embedding，存静态 JSON，客户端算余弦相似度），依然保持无后端。
-- **博客 MCP Server**：把文章、标签和索引通过 MCP 协议暴露出来，让别的 AI Agent 能直接读懂并引用原文链接。
-- **社区与个人档案**：考虑接入 giscus（基于 GitHub Discussions）做评论，补一个呼应旧博客树莓派/VPS 系列的 `/uses` 页面，把设备、软件和 homelab 配置列清楚。
+## 12 月的多模态流水线实验
 
-## 12 月刚起头的多模态管线
+年底开始验证“脚本 → 分段素材 → 装配 → 机器质检”这套软件工程套路能不能搬到音视频上：
 
-下半年大多在文字、代码和 Web 上打转，12 月开始往音视频和长内容生产挪了一步：
+| 技能 / 仓库 | 推文启发 | 四层流程与质检 |
+|---|---|---|
+| `video-director` | [`@krienknight`](https://x.com/krienknight/status/2128403093675245667) | L1 `plan.json` → L2 分段生成 → L3 `ffmpeg`（`-14 LUFS` 与中文字幕）→ L4 `self_qc.py` 实测报告 |
+| `video-first-3s` | [`@linlin454136`](https://x.com/linlin454136/status/2129203726120554936) | 画面/声音/心理三层 12 种技巧 + `qc_first3s.py` 校验首帧非黑、首声 `≤2s` |
+| `mv-studio` / `book-studio` | 本地原型 | 验证从脚本到分段装配的自动化边界 |
 
-- **`video-director`**：把多镜头宣传片拆成四层流水线——L1 `plan.json` 分镜计划、L2 分段视频生成、L3 `ffmpeg` 后期拼接与字幕响度处理、L4 `self_qc.py` 交付前实测自校验（查时长、抽帧、响度）。
-- **`video-first-3s`**：把短视频“黄金三秒”拆成画面/声音/心理三层共 12 种技巧，配上 `qc_first3s.py` 实测首帧黑场、首声起点和抽帧确认。
-- **`mv-studio` 与 `book-studio`**：还在早期原型阶段，继续验证“脚本 → 分段素材 → 自动化装配 → 机器质检”这套工程化思路在非代码领域的通用性。
-
-这几条线目前都还偏实验，最大的感触和上半年写 UI 一样：**AI 能把初稿吐得很快，真正决定能不能交付的依然是 L4 那道实测质检。**
+体感和写 UI 一模一样：**出初稿很便宜，决定能不能交付的永远是 L4 实测质检**（拦掉黑场首帧、静音开头和字幕豆腐块）。
 
 ## 明确不打算折腾的事
 
-路线图最怕只写“要加什么”，不写“坚决不加什么”。按博客一开始定下的维护原则，下面这些东西短期内不碰：
+只写“要做”不写“不做”，路线图很快失控。下面三条继续守着：
 
-1. **不为静态博客引入重型前端框架**：Astro + Tailwind CSS 4 足够轻，没有真实交互岛屿需求绝不加 React/Vue。
-2. **不上常驻后端数据库和自建评论服务**：能静态生成、能挂 GitHub 的，就别多养一台服务。
-3. **不把“自动化”误当成“无人审稿”**：哪怕以后接入构建期摘要或更强的写作流水线，`ai` 披露等级和人工终审合并 PR 这条底线不会松。
+1. **不为静态博客引入重型前端框架**（React/Vue），没真需求绝不加包。
+2. **不上常驻数据库和自建评论后端**，静态 JSON 和 GitHub Discussions 够用。
+3. **不搞无人审稿自动合入**：哪怕以后接入 `ai_tldr` 或更强的自动化写作，披露徽章和人工终审合并 PR 的底线不松。
 
-## 小结与延伸
+## 小结
 
-工具和想法永远比时间多，记下来并不是为了签军令状，而是给自己留一份清爽的待办池：哪天真需要了、手痒了，顺着挑一件最小的版本动手就行。下一篇是今年最后一篇，按老规矩写一份《2026 总结》。
+写下待办池也写下“不做的清单”，折腾起来反而更轻松。等某个痛点真的连续出现，再挑最小的版本落地。
+
+## References
+
+- `@krienknight` 宣传片思路推文：[https://x.com/krienknight/status/2128403093675245667](https://x.com/krienknight/status/2128403093675245667)
+- `@linlin454136` 黄金三秒推文：[https://x.com/linlin454136/status/2129203726120554936](https://x.com/linlin454136/status/2129203726120554936)
+- Model Context Protocol：[https://modelcontextprotocol.io/](https://modelcontextprotocol.io/)
+- giscus：[https://giscus.app/](https://giscus.app/)
+- Pagefind：[https://pagefind.app/](https://pagefind.app/)
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `personal-blog/docs/ROADMAP.md` 与 `video-director`、`video-first-3s`、`mv-studio`、`book-studio` 仓库记录，2026-12-31 审核发布）。
+> **版本记录**：`v2.0`（2026-12-31 升级为深潜双语版：补齐路线图 SVG、`@krienknight` / `@linlin454136` 推文外链与英文主本；`v1.0` 原发布于 `2026-12-19`）。
