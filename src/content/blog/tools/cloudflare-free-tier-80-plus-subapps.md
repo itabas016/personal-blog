@@ -1,7 +1,7 @@
 ---
 title: 在 Cloudflare 免费版上养 80+ 个子应用：额度监控、统一 SSO 与治理笔记
 description: 记录 CF 免费版 89 个 Workers 的额度红线、D1 共享、SSO 与静态迁 Pages 实践。
-pubDate: '2026-11-12T00:00:00.000Z'
+pubDate: '2026-11-12T22:53:26+08:00'
 category: Tools
 tags:
   - cloudflare
@@ -9,7 +9,7 @@ tags:
   - d1
   - homelab
 ai: agent
-draft: true
+draft: false
 ---
 
 小应用造到几十个之后，最先碰到的不是代码问题，而是免费额度墙。这篇整理我在 `itabas.com` 域名下管理 80+ 个子应用的真实账本、踩坑和治理做法：共享 D1、额度监控、统一登录 `sso.itabas.com`、通知中枢，以及把纯静态站迁回 Pages 腾名额。
@@ -50,4 +50,4 @@ draft: true
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `cf-workers-subapp-launch`、`cf-quota-monitor`、`sso`、`mirrors` 与 `home-portal` 仓库记录，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `cf-workers-subapp-launch`、`cf-quota-monitor`、`sso`、`mirrors` 与 `home-portal` 仓库记录，2026-12-31 审核发布）。

@@ -1,7 +1,7 @@
 ---
 title: 给 AI 生成的页面「去味」：Design Tokens、中国传统色与反模板实践
 description: 把去 AI 模板感拆成三层 Token、五步闸门、传统色库和手绘图版，用机械检查替代玄学审美。
-pubDate: '2026-10-29T00:00:00.000Z'
+pubDate: '2026-10-25T10:47:19+08:00'
 category: Web
 tags:
   - ui
@@ -9,7 +9,7 @@ tags:
   - css
   - anti-slop
 ai: agent
-draft: true
+draft: false
 ---
 
 让 AI 直接写前端页面，最容易产出一张“千站一面”的模板脸：紫蓝渐变、发光模糊球、居中大标题配三张等宽卡片、卡片里再套卡片，再加上写到一半随手冒出来的十六进制色值。这篇记录我怎么把“别有 AI 味”这句模糊要求，拆成可机械执行的流程、Token 体系和两套本地视觉素材库。
@@ -71,4 +71,4 @@ python "C:/Users/Roger Cui/.agents/skills/chinese-traditional-colors/scripts/sea
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `ui-design-tokens`、`ui-anti-slop`、`chinese-traditional-colors` 与 `vintage-ink-diagrams` 技能文档，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `ui-design-tokens`、`ui-anti-slop`、`chinese-traditional-colors` 与 `vintage-ink-diagrams` 技能文档，2026-12-31 审核发布）。

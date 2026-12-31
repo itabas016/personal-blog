@@ -1,7 +1,7 @@
 ---
 title: 停更六年后，用 Astro 5 和 AI 重写个人博客
 description: 停更六年后，把 58 篇 Hexo 文章迁至 Astro 5 与 Tailwind 4，并接入 AI 协作发布规范。
-pubDate: '2026-08-31T00:00:00.000Z'
+pubDate: '2026-08-31T22:41:17+08:00'
 category: Web
 tags:
   - astro
@@ -9,7 +9,7 @@ tags:
   - blog
   - ai-workflow
 ai: agent
-draft: true
+draft: false
 ---
 
 这篇记录 2026 年 8 月底重构个人博客的选型、迁移和 AI 协作规范。旧站基于 Hexo，最后一次更新停在 2020 年元旦的《2019总结》。六年后重启写作，我不打算再从头折腾主题和依赖，而是用 Astro 5 + Tailwind CSS 4 重建骨架，把 58 篇历史文章原封不动迁过来，同时把 AI 协作写进站点规则里。
@@ -65,4 +65,4 @@ npm run build
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 2026-08 阶段 `personal-blog` 仓库记录，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 2026-08 阶段 `personal-blog` 仓库记录，2026-12-31 审核发布）。

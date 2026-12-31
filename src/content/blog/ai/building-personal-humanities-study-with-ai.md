@@ -1,7 +1,7 @@
 ---
 title: 用 AI 搭一座私人人文书房：拆书集、深读馆与「六镜」实验
 description: 用 AI 把阅读与思辨变成可交互的私人书房：拆书集版权红线、罗翔深读馆与六镜概念图谱。
-pubDate: '2026-11-29T00:00:00.000Z'
+pubDate: '2026-11-29T16:18:45+08:00'
 category: AI
 tags:
   - reading
@@ -9,7 +9,7 @@ tags:
   - humanities
   - ai
 ai: agent
-draft: true
+draft: false
 ---
 
 前半年用 AI 多半是造工具、做监控、写脚手架。到 10 月和 11 月，我把重心往另一个方向偏了一点：**能不能用 AI 整理我自己真正想读透、想记住的人文内容？** 这篇记录三个关联实验：「拆书集」（`books.itabas.com`）、「罗翔深读馆」（`yuanquanzhengyi`）和「镜阁 · 六镜」系列。
@@ -59,4 +59,4 @@ AI 真正帮上的忙，不是替你读书，而是把“把想法变成一个�
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `book-unbound`、`book-unbind`、`yuanquanzhengyi`、`thinking-portal`、`mirrors` 与 `apps-portal` 数据记录，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `book-unbound`、`book-unbind`、`yuanquanzhengyi`、`thinking-portal`、`mirrors` 与 `apps-portal` 数据记录，2026-12-31 审核发布）。

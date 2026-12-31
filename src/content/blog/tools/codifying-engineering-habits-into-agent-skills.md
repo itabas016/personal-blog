@@ -1,7 +1,7 @@
 ---
 title: 把踩坑沉淀成 Skills：我是怎么给 AI 立工程规矩的
 description: 分享如何把工程规范、红绿灯 TDD 和验收打分沉淀成 37 个本地 Skills，减少 AI 跨会话跑偏。
-pubDate: '2026-09-24T00:00:00.000Z'
+pubDate: '2026-09-24T21:36:08+08:00'
 category: Tools
 tags:
   - skills
@@ -9,7 +9,7 @@ tags:
   - engineering
   - ai-workflow
 ai: agent
-draft: true
+draft: false
 ---
 
 这篇解决一个和 AI 长期协作时绕不开的问题：每次新开会话都要把目录约定、提交规范、测试要求重新叮嘱一遍，而且说归说，模型忙起来照样偷懒。我的做法是把重复出现的踩坑和习惯沉淀进 `~/.agents/skills/`，到年底攒了 37 个自定义 Skills。这篇挑三个最常用的展开：`engineering-standards`、`tdd-traffic-light` 和 `jev-qa-loop`。
@@ -81,4 +81,4 @@ Skill 本质上是给 Agent 写的操作手册，但它最大的好处其实是�
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `~/.agents/skills/` 实存技能配置，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `~/.agents/skills/` 实存技能配置，2026-12-31 审核发布）。

@@ -1,7 +1,7 @@
 ---
 title: 多 Agent 协作与用量小票：当写代码变成「管团队」
 description: 记录多 Agent 并行拆分的适用边界，以及用 SQLite 和 Playwright 生成每日用量小票的实操。
-pubDate: '2026-12-10T00:00:00.000Z'
+pubDate: '2026-12-10T20:49:13+08:00'
 category: Tools
 tags:
   - multi-agent
@@ -9,7 +9,7 @@ tags:
   - token-cost
   - tooling
 ai: agent
-draft: true
+draft: false
 ---
 
 单个 Agent 写小工具已经很顺手，但项目稍微大一点——比如多系统小游戏、前后端加资产同时改——单会话很快就会被上下文挤爆，前面定好的约定后面就开始走样。这篇记录两件配套的实践：一是用 `orca-cli`、`orchestration` 和 `game-agent-pipeline` 试多 Agent 协作后总结出的并行边界；二是做了个 `daily-bill` 小工具，把每天的 Token 用量印成一张热敏小票风 PNG 账单。
@@ -64,4 +64,4 @@ python "C:\Users\Roger Cui\.agents\skills\daily-bill\scripts\collect.py" --date 
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `game-agent-pipeline`、`daily-bill` 技能文档及 `~/zcode-bills/` 产物记录，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `game-agent-pipeline`、`daily-bill` 技能文档及 `~/zcode-bills/` 产物记录，2026-12-31 审核发布）。

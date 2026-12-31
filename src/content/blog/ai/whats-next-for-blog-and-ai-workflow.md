@@ -1,7 +1,7 @@
 ---
 title: 关于博客与 AI 工作流，接下来还想折腾什么
 description: 梳理博客 ROADMAP Phase 3-4 的 AI 演进计划、多模态管线实验，以及明确不打算做的事。
-pubDate: '2026-12-22T00:00:00.000Z'
+pubDate: '2026-12-19T11:12:38+08:00'
 category: AI
 tags:
   - roadmap
@@ -9,7 +9,7 @@ tags:
   - rag
   - ai-workflow
 ai: agent
-draft: true
+draft: false
 ---
 
 2026 年底回头翻 `personal-blog` 的 `docs/ROADMAP.md`，重构阶段的基础功能大多落了地，但还有一批觉得有意思、还没排完的实验。这篇把接下来想折腾的几条线记下来——包括博客自身的 AI 深化、12 月刚开头的视频与内容管线，以及同样重要的一张清单：**现在明确不打算做的事**。
@@ -50,4 +50,4 @@ draft: true
 
 ---
 
-> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `personal-blog/docs/ROADMAP.md` 与 `video-director`、`video-first-3s`、`mv-studio`、`book-studio` 仓库记录，当前为草稿状态待终审发布）。
+> **版本记录**：`v1.0`（2026-12-31 回溯起草，整理自 `personal-blog/docs/ROADMAP.md` 与 `video-director`、`video-first-3s`、`mv-studio`、`book-studio` 仓库记录，2026-12-31 审核发布）。
