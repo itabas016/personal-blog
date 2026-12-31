@@ -1,6 +1,6 @@
 ---
 title: 停更六年后，用 Astro 5 和 AI 重写个人博客
-description: 记录把 58 篇 Hexo 旧文迁至 Astro 5、Tailwind 4、Pagefind 与 AI 协作发布流水线的过程。
+description: 把 58 篇 Hexo 旧文迁至 Astro 5、Tailwind 4、Pagefind 与 AI 协作发布流水线。
 pubDate: '2026-08-31T22:41:17+08:00'
 updated: '2026-12-31T16:00:00+08:00'
 category: Web
