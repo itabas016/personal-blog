@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-label="Inverse Trust Pyramid mapped to local engineering rails">
+  <defs>
+    <style>
+      .card { fill: #f6f4ef; stroke: #d8d2c7; stroke-width: 1.5; }
+      .title { font: 700 20px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .sub { font: 500 12.5px "JetBrains Mono", ui-monospace, monospace; fill: #57534e; }
+      .tier-top { fill: #efe2da; stroke: #b45309; stroke-width: 1.6; }
+      .tier-mid { fill: #e2eaf2; stroke: #1d4ed8; stroke-width: 1.6; }
+      .tier-base { fill: #dfece5; stroke: #15803d; stroke-width: 1.6; }
+      .tier-label { font: 700 14px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .tier-note { font: 500 12px "Inter", "Segoe UI", system-ui, sans-serif; fill: #44403c; }
+      .map-line { stroke: #a8a29e; stroke-width: 1.4; stroke-dasharray: 4 4; }
+      .rail-box { fill: #ffffff; stroke: #d6d3d1; stroke-width: 1.3; }
+      .rail-title { font: 700 13px "Inter", "Segoe UI", system-ui, sans-serif; fill: #1c1917; }
+      .rail-text { font: 400 12px "JetBrains Mono", ui-monospace, monospace; fill: #44403c; }
+    </style>
+  </defs>
+
+  <rect x="4" y="4" width="912" height="422" rx="18" class="card"/>
+
+  <text x="42" y="46" class="title">The Verification Pyramid (Inverse Trust)</text>
+  <text x="42" y="68" class="sub">Inspired by @poteto "All Code Is Slop (Except Mine)" · mapped to local homelab rails</text>
+
+  <!-- Pyramid Left Column -->
+  <!-- Tip: Prose / Prompts -->
+  <polygon points="240,104 334,186 146,186" class="tier-top"/>
+  <text x="240" y="156" text-anchor="middle" class="tier-label">Prose &amp; Rules</text>
+  <text x="240" y="174" text-anchor="middle" class="tier-note">narrow tip · judgment only</text>
+
+  <!-- Middle: Runtime & Formal Verification -->
+  <polygon points="140,198 340,198 402,282 78,282" class="tier-mid"/>
+  <text x="240" y="236" text-anchor="middle" class="tier-label">Runtime &amp; Formal Verification</text>
+  <text x="240" y="258" text-anchor="middle" class="tier-note">evidence · hashes · TLA+ / Lean</text>
+
+  <!-- Base: Codebase & Static Analysis -->
+  <polygon points="72,294 408,294 456,378 24,378" class="tier-base"/>
+  <text x="240" y="334" text-anchor="middle" class="tier-label">Codebase Architecture &amp; Static Gates</text>
+  <text x="240" y="356" text-anchor="middle" class="tier-note">widest foundation · types, schemas, lint, narrow PRs</text>
+
+  <!-- Connector Lines -->
+  <line x1="336" y1="148" x2="492" y2="148" class="map-line"/>
+  <line x1="376" y1="240" x2="492" y2="240" class="map-line"/>
+  <line x1="436" y1="336" x2="492" y2="336" class="map-line"/>
+
+  <!-- Right Column: Local Homelab Rails -->
+  <rect x="492" y="106" width="386" height="82" rx="12" class="rail-box"/>
+  <text x="512" y="132" class="rail-title">In my repo (Narrow prose layer)</text>
+  <text x="512" y="154" class="rail-text">AGENTS.md · docs/AI-EDITORIAL.md</text>
+  <text x="512" y="173" class="rail-text">Human taste, editorial red lines, scope</text>
+
+  <rect x="492" y="198" width="386" height="82" rx="12" class="rail-box"/>
+  <text x="512" y="224" class="rail-title">In my repo (Verification loops)</text>
+  <text x="512" y="246" class="rail-text">freeze-tests.mjs (SHA-256) + guard hook</text>
+  <text x="512" y="265" class="rail-text">jev-qa-loop evidence · Playwright captures</text>
+
+  <rect x="492" y="292" width="386" height="86" rx="12" class="rail-box"/>
+  <text x="512" y="318" class="rail-title">In my repo (Hard machine gates)</text>
+  <text x="512" y="340" class="rail-text">Astro Zod content.config.ts · Pagefind</text>
+  <text x="512" y="359" class="rail-text">ui-anti-slop/detect.mjs (26 rules, exit 1)</text>
+  <text x="512" y="372" class="rail-text">CI build gate · GitHub Pages deploy</text>
+</svg>
